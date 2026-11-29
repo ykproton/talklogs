@@ -1,6 +1,7 @@
 const sessions=[
 {
   "id": "2026-11-28",
+  "videoUrl": "https://www.bilibili.com/video/BV1y81GzgEt5?vd_source=4c457d5d0587397ee6362b0f1f788a6e",
   "date": "2026-11-28",
   "title": "AI 时代怎么选？",
   "hosts": "纽约金冰 · 主持吉米 · 志愿者吴桐",
