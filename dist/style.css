@@ -112,3 +112,19 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; white-space
 .equation{position:relative;max-width:100%;overflow-x:auto;margin:1.25rem 0;padding:.85rem 1rem;background:var(--soft);border-radius:.5rem}
 .equation math{display:block;width:max-content;margin-inline:auto;font-size:1.08em}
 .formulaAnchor{position:absolute;top:0;left:0}
+
+.channels{display:grid;grid-template-columns:1fr 1fr;margin:0 0 28px;border-block:1px solid var(--line)}
+.channels section{padding:22px 24px 22px 0;min-width:0}
+.channels section+section{padding-left:30px;border-left:1px solid var(--line)}
+.channels h2{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(22px,3vw,30px);margin:0}
+.channels p{font-size:15px;color:var(--sub);margin:5px 0 12px}
+.channelAction{color:var(--link);text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.courseHit{padding:1rem 0;border-bottom:1px solid var(--line)}
+.courseHit strong,.courseHit small,.courseSnippet{display:block}
+.courseSnippet{margin-top:.25rem}
+.landed{animation:land 3s ease-out}
+@keyframes land{from{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}to{background:transparent}}
+.bar nav a[aria-current]{font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+@media(max-width:600px){.channels{gap:0;margin-bottom:19px}.channels section{padding:13px 10px 13px 0}.channels section+section{padding-left:13px;padding-right:0}.channels p,.channelAction{font-size:14px}.bar nav{gap:11px}.portal.identity{margin-bottom:14px}}
+@media(max-width:360px){.bar{padding-inline:10px}.bar nav{gap:8px}.brand{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.landed{animation:none;border-inline-start:2px solid var(--accent)}}

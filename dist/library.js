@@ -2,7 +2,7 @@ const assetVersions = JSON.parse(document.getElementById('asset-versions')?.text
 function assetUrl(path) {
  return assetVersions[path] ? path + '?v=' + assetVersions[path] : path;
 }
-const docNames=['直播对话稿','交流内容分析','投资分析专题'];
+const docNames=['直播对话稿','交流内容分析','本场投资分析'];
 const fileKeys=['dialogue','analysis','investment'];
 const isAppendix = topic => topic.key === 'show-notes';
 function topicCount(s) {
@@ -13,7 +13,7 @@ function readerMenu(items, s, current, appendix=false){
  return items.map((topic,i)=>'<option value="'+home(s)+'/topic/'+topic.key+'" '+(topic===current?'selected':'')+'>'+ (appendix?'附录':(i+1)+' / '+items.length)+'　'+esc(topic.title)+'</option>').join('');
 }
 function readingTools(links){
- return '<details class="readTools"><summary>更多</summary><div><button class="textAction" data-share>复制段落链接</button>'+links+'</div></details>';
+ return '<details class="readTools"><summary>更多</summary><div><button class="textAction" data-share>复制段落链接</button><button class="textAction" data-share="quote">复制选段和链接</button>'+links+'</div></details>';
 }
 const slug=(s,n)=>s.topics[n].key;
 const study=(s,d)=>home(s)+'/study/'+fileKeys[d];
@@ -93,21 +93,37 @@ function episodeMemory(s) {
  return last?.id===s.id&&validOrigin(s,last.route)?last:null;
 }
 function resumeLink(){let m=memory();if(!m)return '';return '<a class="resumeCard" href="'+esc(m.route+(m.anchor?'/'+m.anchor:''))+'"><small>继续阅读　·　'+esc(issueContext(sessions.find(s=>s.id===m.id)))+'</small><strong>'+esc(m.title)+'　→</strong>'+(m.snippet?'<span>'+esc(m.snippet)+'…</span>':'')+'</a>'}
+let sharedSelection = null;
+document.addEventListener('selectionchange', () => {
+ const selection = window.getSelection();
+ if (!activeReading || !selection?.rangeCount || selection.isCollapsed) return;
+ const range = selection.getRangeAt(0);
+ const start = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+ const paragraph = start?.closest('[data-position]');
+ if (paragraph && activeReading.nodes.includes(paragraph)) {
+  sharedSelection = {route:activeReading.route, anchor:paragraph.id, text:selection.toString().trim()};
+ }
+});
 document.addEventListener('click',async event=>{
  const button=event.target.closest('[data-share]');
  if(!button||!activeReading)return;
- const {nodes,route}=activeReading;
- const anchor=nodes.find(node=>node.getBoundingClientRect().bottom>95)?.id || nodes.at(-1)?.id;
+ const {nodes,route,title}=activeReading;
+ const selection=sharedSelection?.route===route?sharedSelection:null;
+ const target=nodes.find(node=>node.getBoundingClientRect().bottom>95)||nodes.at(-1);
+ const anchor=selection?.anchor||target?.id;
  const url=new URL(location.href);url.searchParams.delete('v');url.hash=route+(anchor?'/'+anchor:'');
- try{await navigator.clipboard.writeText(url.href);button.textContent='链接已复制'}
- catch{window.prompt('复制段落链接',url.href)}
+ const quote=button.dataset.share==='quote';
+ const words=selection?.text||target?.textContent.trim()||'';
+ const text=quote?'《'+title+'》｜悟道渡己 · 听记\n'+words+'\n'+url.href:url.href;
+ try{await navigator.clipboard.writeText(text);button.textContent=quote?'段落与链接已复制':'链接已复制'}
+ catch{window.prompt('复制到剪贴板',text)}
 });
 function savePlace(){if(!activeReading)return;const {nodes,id,route,title}=activeReading;const target=nodes.find(p=>p.getBoundingClientRect().bottom>95)||nodes.at(-1);if(!target)return;const data={id,route,title,anchor:target.id,snippet:target.textContent.trim().slice(0,44)};try{if(returnTo&&route.includes('/topic/'))return;
  const value=JSON.stringify(data);if(localStorage.getItem('jr-pos:'+route)===value&&activeReading.recorded)return;
  const previous=memory();if(!get('jr-main',null)&&previous?.route.includes('/topic/'))localStorage.setItem('jr-main',JSON.stringify(previous));
  localStorage.setItem('jr-pos:'+route,value);localStorage.setItem('jr-last',value);
  if(route.includes('/topic/')){localStorage.setItem('jr-main',value);localStorage.setItem('jr-episode:'+id,value)}activeReading.recorded=true}catch{}}
-function setReading(s,route,title,anchor){activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position'))p.scrollIntoView({block:'start'})}savePlace()}
+function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){p.scrollIntoView({block:'start'});if(explicit)p.classList.add('landed')}}savePlace()}
 let oldScroll=0;
 window.addEventListener('scroll',()=>{if(!activeReading||scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;const y=window.scrollY;if(activeReading){if(Math.abs(y-oldScroll)>4)main.querySelector('.readbar')?.classList.toggle('hideBar',y>oldScroll&&y>150);savePlace()}oldScroll=y})},{passive:true});
 window.addEventListener('pagehide',savePlace);
@@ -147,45 +163,82 @@ function searchGroup(s,scope,group,query,tag){
 }
 let nextFilterState=null;
 function bindSearch(tag){
- const input=document.querySelector('#query'),hits=document.querySelector('#hits'),browse=document.querySelector('#browse');let version=0,timer;
- let restore=history.state?.search || nextFilterState;nextFilterState=null;
+ const input=document.querySelector('#query'),hits=document.querySelector('#hits'),browse=document.querySelector('#browse');
+ const scope=()=>document.querySelector('input[name=scope]:checked').value;
+ let version=0,timer,restore=history.state?.search||nextFilterState;
+ nextFilterState=null;
+ let courseLimit=restore?.courseLimit||24;
  if(restore){
   input.value=restore.q;
-  const radio=[...document.querySelectorAll('input[name=scope]')].find(el=>el.value===restore.scope);
-  if(radio)radio.checked=true;
+  const selected=[...document.querySelectorAll('input[name=scope]')].find(el=>el.value===restore.scope);
+  if(selected)selected.checked=true;
  }
  function remember(){
   const open=[...hits.querySelectorAll('.match[open]')].map(el=>el.querySelector('a')?.hash);
-  history.replaceState({...history.state,search:{q:input.value,scope:document.querySelector('input[name=scope]:checked').value,open,y:window.scrollY}},'');
+  history.replaceState({...history.state,search:{q:input.value,scope:scope(),open,y:window.scrollY,courseLimit}},'');
+ }
+ function restoreResults(){
+  if(!restore)return;
+  for(const el of hits.querySelectorAll('.match'))el.open=restore.open?.includes(el.querySelector('a')?.hash)||false;
+  window.scrollTo(0,restore.y||0);restore=null;
  }
  input.closest('.library').addEventListener('click',event=>{
   if(!event.target.closest('a'))return;
   remember();
   if(event.target.closest('#tagFilters a'))nextFilterState={...history.state.search,open:[],y:0};
  },true);
- function update(){clearTimeout(timer);const ticket=++version,query=input.value.trim().toLocaleLowerCase(),scope=document.querySelector('input[name=scope]:checked').value;
- document.querySelector('#tagFilters').hidden=scope!=='dialogue';browse.hidden=!!query||scope!=='dialogue';
- if(!query){hits.innerHTML=scope==='dialogue'?'':sessions.map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(scope))+'">'+issueContext(s)+'　'+s.title+' ›</a>').join('');if(restore){window.scrollTo(0,restore.y||0);restore=null}return}
- hits.textContent='正在查找…';
- timer=setTimeout(async()=>{try{const lists=await Promise.allSettled(sessions.map(s=>searchIndex(s,scope)));if(ticket!==version||!hits.isConnected)return;
- hits.innerHTML=lists.map((list,i)=>{
-  if(list.status==='rejected')return '';
-  const s=sessions[i],matches=list.value.map(group=>searchGroup(s,scope,group,query,tag)).join('');
-  const meta=[s.title,issueLabel(s),s.hosts,date(s)].join(' ').replaceAll(' ','').toLocaleLowerCase();
-  const match=meta.includes(query.replaceAll(' ',''));
-  const filtered=scope==='dialogue'&&tag!=='全部';
-  const link=scope==='dialogue'?home(s):study(s,fileKeys.indexOf(scope));
-  const episode=match&&!filtered?'<a class="hit" href="'+link+'"><small>'+issueContext(s)+'</small><strong>'+esc(s.title)+(scope==='dialogue'?' · 本场目录':' · '+docNames[fileKeys.indexOf(scope)])+' →</strong></a>':'';
-  return episode+matches;
- }).join('')||'';
- if(lists.some(list=>list.status==='rejected')){
-  hits.insertAdjacentHTML('beforeend','<p>部分场次未能加载。 <button type="button">重新查找</button></p>');
-  hits.querySelector('button').onclick=update;
- }else if(!hits.innerHTML)hits.innerHTML='<p>没有找到匹配内容。</p>';
- if(restore){
-  for(const el of hits.querySelectorAll('.match'))el.open=restore.open?.includes(el.querySelector('a')?.hash)||false;
-  window.scrollTo(0,restore.y||0);restore=null;
+ function update(){
+  clearTimeout(timer);
+  const ticket=++version,query=input.value.trim().toLocaleLowerCase(),choice=scope(),all=choice==='all';
+  const active=()=>ticket===version&&hits.isConnected;
+  document.querySelector('#tagFilters').hidden=choice!=='dialogue'&&(!all||!!query);
+  browse.hidden=!!query||(!all&&choice!=='dialogue');
+  if(!query){
+   hits.innerHTML=choice==='dialogue'?'':(all||choice==='course')?'<a class="row" href="study/index.html">浏览投资悟道学习地图</a>':sessions.map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(choice))+'">'+issueContext(s)+'　'+s.title+'</a>').join('');
+   restoreResults();return;
+  }
+  const includeLive=choice!=='course',includeCourse=all||choice==='course';
+  hits.innerHTML=(includeLive?'<div data-live-results>正在查找直播资料…</div>':'')+(includeCourse?'<div data-study-results>正在查找投资悟道…</div>':'');
+  const liveBox=hits.querySelector('[data-live-results]'),courseBox=hits.querySelector('[data-study-results]');
+  const retry=html=>{
+   hits.insertAdjacentHTML('beforeend','<p>'+html+' <button type="button" data-retry>重试</button></p>');
+   [...hits.querySelectorAll('[data-retry]')].at(-1).onclick=update;
+  };
+  async function findLive(){
+   const scopes=all?fileKeys:[choice],lookups=scopes.flatMap(kind=>sessions.map(s=>({s,kind})));
+   const lists=await Promise.allSettled(lookups.map(({s,kind})=>searchIndex(s,kind)));
+   if(!active())return;
+   const rendered=new Map();
+   for(const [i,list] of lists.entries()){
+    if(list.status==='rejected')continue;
+    const {s,kind}=lookups[i],filter=all?'全部':tag;
+    const matches=list.value.map(group=>searchGroup(s,kind,group,query,filter)).join('');
+    const metadata=[s.title,issueLabel(s),s.hosts,date(s)].join(' ').replaceAll(' ','').toLocaleLowerCase();
+    const match=metadata.includes(query.replaceAll(' ',''));
+    const link=kind==='dialogue'?home(s):study(s,fileKeys.indexOf(kind));
+    const episode=match&&(kind!=='dialogue'||filter==='全部')?'<a class="hit" href="'+link+'"><small>'+issueContext(s)+'</small><strong>'+esc(s.title)+(kind==='dialogue'?' · 本场目录':' · '+docNames[fileKeys.indexOf(kind)])+'</strong></a>':'';
+    if(matches||episode)rendered.set(kind,(rendered.get(kind)||'')+episode+matches);
+   }
+   liveBox.innerHTML=[...rendered].map(([kind,str])=>'<section><h2>'+esc(docNames[fileKeys.indexOf(kind)])+(kind==='dialogue'?'':' <small>AI 生成</small>')+'</h2>'+str+'</section>').join('');
+   if(lists.some(list=>list.status==='rejected'))retry('部分直播资料未能加载。');
+  }
+  async function findCourse(){
+   try{
+    const show=results=>StudySearch.display(courseBox,results,query,courseLimit,n=>{courseLimit=n;remember()});
+    const {results,failed}=await StudySearch.search(query,titles=>{if(active()&&titles.length){show(titles);courseBox.insertAdjacentHTML('beforeend','<p>正在查找正文…</p>')}});
+    if(!active())return;
+    if(results.length)show(results);else courseBox.innerHTML='';
+    if(failed)retry('部分投资悟道正文未能加载。');
+   }catch{if(active()){courseBox.innerHTML='';retry('投资悟道索引未能加载。')}}
+  }
+  timer=setTimeout(async()=>{
+   await Promise.all([includeLive&&findLive(),includeCourse&&findCourse()]);
+   if(!active())return;
+   if(!hits.textContent.trim())hits.innerHTML='<p>没有找到匹配内容。</p>';
+   restoreResults();
+  },150);
  }
- }catch{if(ticket===version)hits.innerHTML='<p>未能加载搜索索引。</p><button type="button">重试</button>';hits.querySelector('button')?.addEventListener('click',update)}},120)}
- input.oninput=()=>{restore=null;remember();update()};document.querySelectorAll('input[name=scope]').forEach(el=>el.onchange=input.oninput);update()
+ input.oninput=()=>{restore=null;courseLimit=24;remember();update()};
+ document.querySelectorAll('input[name=scope]').forEach(el=>el.onchange=input.oninput);
+ update();
 }
