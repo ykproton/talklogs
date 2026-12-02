@@ -59,8 +59,7 @@ function hero(s,front=false) {
   let label=room?'<div class="issueLine"><a href="'+seriesRoute(s.series)+'">'+room.title+'</a><span>第 '+issueNumber(s)+' 期</span></div>':'<small>'+date(s)+'　·　'+s.hosts+'</small>';
   const byline=room?'<div class="eventMeta"><span>'+date(s)+(s.timeLabel?' · '+esc(s.timeLabel):'')+(s.venue?' · '+esc(s.venue):'')+'</span><span>'+esc(s.hosts)+'</span></div>':'';
   return '<section class="hero'+(room?' roomHero':'')+'"><div>'+label+'<'+(front?'h2':'h1')+'>'+esc(front && s.readingTitle ? s.readingTitle : s.title)+'</'+(front?'h2':'h1')+'>'+(front && s.readingTitle?'<small>原节目 · '+esc(s.title)+'</small>':'')+byline+
-    '<p>'+esc(s.desc)+'</p><div class="heroActions">'+readingButton(s)+replay(s)+
-    (front?'<a class="contentsLink" href="'+home(s)+'">本场目录</a>':'<button type="button" class="contentsLink resourceJump" id="jumpResources">本场资料</button>')+'</div></div>'+fullPoster(s)+'</section>';
+    '<p>'+esc(s.desc)+'</p><div class="heroActions">'+(front?'<a class="pill" href="'+home(s)+'">查看本场</a>':readingButton(s)+replay(s)+'<button type="button" class="contentsLink resourceJump" id="jumpResources">本场资料</button>')+'</div></div>'+fullPoster(s)+'</section>';
 }
 function archiveRow(s) {
   return '<a class="archiveRow" href="'+home(s)+'">'+posterImage(s,'',true)+'<div><small>'+issueLabel(s)+'　·　'+date(s)+(s.series?'':'　·　'+esc(s.hosts))+'</small><h3>'+esc(s.title)+'</h3><p>'+esc(s.desc)+'</p></div><span class="count">'+topicCount(s)+'　›</span></a>';
@@ -77,14 +76,11 @@ function homePage() {
   const live = memory();
   const liveHref = live ? live.route + (live.anchor ? '/' + live.anchor : '') : page(s,0);
   const courseRoot = assetUrl('study/index.html');
-  const liveColumn = '<section class="edition liveEdition"><h2><a href="#broadcast">直播听记</a></h2><p class="editionSub">按场次回看对话</p>'+
-    '<div class="liveFeature"><div><small>最新一期 · '+date(s)+'</small><h3><a href="'+home(s)+'">'+esc(s.readingTitle||s.title)+'</a></h3>'+
-    '<div class="editionLinks"><a href="'+page(s,0)+'">读本期文字稿</a>'+replay(s)+'</div></div>'+fullPoster(s)+'</div>'+
-    '<div class="editionFoot"><a href="#broadcast">进入直播听记</a>'+(live?'<a href="'+esc(liveHref)+'">继续读 · '+esc(live.title)+'</a>':'')+'</div></section>';
-  const studyColumn = '<section class="edition studyEdition"><h2><a href="'+courseRoot+'#map">投资悟道</a></h2><p class="editionSub">六册投资节目文稿，两种读法。</p>'+
-    '<div class="studyChoices"><a href="'+courseRoot+'#map"><strong>学习地图</strong><span>按研究问题选读</span></a><a href="'+courseRoot+'#books"><strong>六册原稿</strong><span>依原有章节在线阅读</span></a></div>'+
-    (hasResume?'<div class="editionFoot"><a href="'+courseRoot+esc(lesson.hash)+'">'+esc(lesson.caption||('继续读 · '+lesson.title))+'</a></div>':'')+'</section>';
-  return '<div class="wrap"><section class="identity portal"><h1>悟道渡己</h1><p>渡友整理的直播对话与投资节目文稿</p></section><div class="editions">'+liveColumn+studyColumn+'</div></div>';
+  const liveColumn='<a class="edition liveEdition coverLink" href="#broadcast"><h2>直播听记</h2><div class="liveFeature"><div><small>最新一期 · '+date(s)+'</small><h3>'+esc(s.readingTitle||s.title)+'</h3></div><div class="poster">'+posterImage(s,'')+'</div></div></a>';
+  const studyColumn='<a class="edition studyEdition coverLink" href="'+courseRoot+'#books"><h2>投资悟道</h2><p class="editionSub">投资节目文字集</p><div class="coverSubjects">'+['投资理念','行业分析','企业分析','财务分析','估值','买卖与仓位'].map(t=>'<span>'+t+'</span>').join('')+'</div></a>';
+  const recent=(live?'<a href="'+esc(liveHref)+'">直播听记 · '+esc(live.title)+'</a>':'')+(hasResume?'<a href="'+courseRoot+esc(lesson.hash)+'">投资悟道 · '+esc(lesson.caption||lesson.title)+'</a>':'');
+  return '<div class="wrap"><section class="identity portal"><h1>悟道渡己</h1><p>渡友整理的直播对话与投资节目文稿</p></section><div class="editions">'+liveColumn+studyColumn+'</div>'+(recent?'<section class="homeContinue"><h2>继续阅读</h2>'+recent+'</section>':'')+'</div>';
+
 }
 function broadcastPage(){
  const s=sessions[0];

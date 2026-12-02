@@ -162,11 +162,13 @@ function searchGroup(s,scope,group,query,tag){
  return '<details class="match"><summary><small>'+caption+'</small><strong>'+esc(title)+'</strong><span>'+matches.length+' 处</span></summary>'+matches.map(([anchor,text])=>'<a class="matchLine" href="'+base+'/'+anchor+'">'+excerpt(text,query)+'　›</a>').join('')+'</details>'
 }
 let nextFilterState=null;
+ if(!restore && new URLSearchParams(location.hash.split('?')[1]).get('scope')==='course')document.querySelector('input[name=scope][value=course]').checked=true;
 function bindSearch(tag){
  const input=document.querySelector('#query'),hits=document.querySelector('#hits'),browse=document.querySelector('#browse');
  const scope=()=>document.querySelector('input[name=scope]:checked').value;
  let version=0,timer,restore=history.state?.search||nextFilterState;
  nextFilterState=null;
+ if(!restore && new URLSearchParams(location.hash.split('?')[1]).get('scope')==='course')document.querySelector('input[name=scope][value=course]').checked=true;
  let courseLimit=restore?.courseLimit||24,full=restore?.full||false;
  if(restore){
   input.value=restore.q;

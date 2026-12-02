@@ -35,3 +35,19 @@
 .studySite footer{max-width:1040px;margin:40px auto 0;padding:20px;color:var(--sub)}
 .searchLabel{font-weight:650;display:block;margin-bottom:8px}.studySite input[type=search]{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 @media(max-width:640px){.mapStage{display:block;padding:18px 0}.mapStage>div>p{margin-bottom:4px}.courseHead{align-items:flex-start;gap:12px}.courseProgress{min-width:68px}.courseProgress strong{font-size:1.25rem}.lessons li{display:block}.lessonEnd{align-items:center}.studySite .viewTabs{gap:18px}.viewTabs a{font-size:.93rem}.bookLine{align-items:center}.bookLine span{font-size:.87rem}}
+
+.volumeShelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,65px)}
+.volumeShelf .bookLine{display:grid;grid-template-columns:1fr auto;align-content:center;gap:4px 12px;min-height:100px}
+.bookLine strong,.stageTitle,.domainFold summary strong{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+.bookLine strong{font-size:1.5rem}.bookLine span{grid-column:1}.bookLine::after{grid-column:2;grid-row:1/3;align-self:center}
+.mapIntro{color:var(--sub);font-size:1.1rem}.mapResume{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0 22px}
+.learningTrail{position:relative;max-width:760px;padding:0 0 0 31px;margin:28px 0}
+.trailStage{position:relative;padding:0 0 14px}.trailStage:not(:last-child)::before{position:absolute;content:'';inset:21px auto -21px -21px;width:1px;background:var(--line)}
+.trailStage>summary::before{content:'';position:absolute;left:-26px;top:21px;width:9px;height:9px;border:1px solid var(--accent);border-radius:50%;background:var(--paper)}
+.trailStage[open]>summary::before,.currentStage>summary::before{background:var(--accent)}.currentStage>summary::before{outline:3px solid var(--soft);outline-offset:2px}
+.studySite .trailStage>summary{padding:8px 30px 10px 0}.stageTitle,.stageQuestion,.trailStage>summary small{display:block}
+.stageTitle{font-size:clamp(1.5rem,3vw,2rem);font-weight:650;letter-spacing:-.035em}.stageQuestion{color:var(--sub);font-size:.98rem}
+.studySite .trailStage>summary small{color:var(--accent)}.branches{margin:4px 0 12px;padding-left:clamp(12px,3vw,27px);border-left:1px solid var(--line)}
+.branches .domainFold summary strong{font-size:1.18rem;font-weight:600}.studySite .branches summary span{font-size:.88rem;color:var(--sub)}
+.lessons li:has(.lessonRow){display:block;padding:0}.lessonRow{display:flex;width:100%;align-items:center;gap:12px;padding:12px 0}.lessonRow>span{flex:1;min-width:0}.rowReason{display:block;font-size:.9rem;font-weight:400;color:var(--sub)}.lessonRow strong{font-weight:550}
+@media(max-width:640px){.volumeShelf{grid-template-columns:1fr}.volumeShelf .bookLine{min-height:76px}.learningTrail{margin-block:18px}.trailStage{padding-bottom:8px}.lessonRow{flex-wrap:wrap}.lessonRow small{white-space:normal}}

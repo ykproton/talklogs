@@ -148,3 +148,24 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; white-space
 .studyChoices strong{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px}.studyChoices span,.guideCredit{font-size:14px}.studyChoices a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .broadcastHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}.broadcastHead h1{margin:0}.broadcastHead a,.guideCredit{color:var(--sub)}
 @media(max-width:650px){.studyChoices a{padding:8px 0}.studyChoices strong{font-size:18px}}
+
+/* Text references, navigation rows, disclosure controls and focus have distinct cues. */
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid var(--link);outline-offset:3px}
+:is(.credit,.crumb,.meta,.insight,.pair,.dialogue,.studySection,.guideNote) a,
+a:is(.quiet,.textLink,.startRead,.sourceQuote,.caseJump,.replayLink),.homeContinue a,.broadcastHead a,footer a{
+ color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em;border-bottom:0
+}
+:where(.row,.archiveRow,.bookLine,.lessonRow,.coverLink,summary):active{box-shadow:inset 0 0 0 100vmax #75867820}
+main details>summary{position:relative;list-style:none;cursor:pointer}
+main details>summary::-webkit-details-marker{display:none}
+main details>summary::after,.studySite main details>summary::after,.studySite main details[open]>summary::after{
+ content:'';display:inline-block;width:.44em;height:.44em;margin-inline-start:.7em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);vertical-align:.12em
+}
+main details[open]>summary::after,.studySite main details[open]>summary::after{transform:rotate(45deg)}
+.coverLink{position:relative;text-decoration:none;min-height:212px;justify-content:center}
+.coverLink::after,.bookLine::after,.lessonRow::after{content:'›';font:1.4rem/1 sans-serif;opacity:.72}
+.coverLink::after{position:absolute;right:18px;bottom:14px}.liveEdition.coverLink:hover{color:white;text-decoration:none}.studyEdition.coverLink:hover{color:inherit}
+.coverLink .liveFeature{min-height:0}.coverLink h3{max-width:16em}.coverSubjects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:10px 12px 10px 0;font-family:Georgia,"Songti SC",serif}
+.homeContinue{margin-top:22px;padding:15px 0;border-top:1px solid var(--line);display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 18px}.homeContinue h2{margin:0;font-size:1rem}.homeContinue a{font-size:.94rem}
+@media(hover:hover){:is(.bookLine,.lessonRow,details>summary):hover{background-color:var(--soft)}.coverLink:hover{box-shadow:inset 0 0 0 2px #84918699}}
+@media(max-width:650px){.coverLink{min-height:150px}.coverLink .poster{position:static;width:44px}.coverLink .liveFeature h3{padding:0}.coverSubjects{gap:4px 10px}}
