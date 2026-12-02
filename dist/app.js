@@ -29,9 +29,7 @@ function validOrigin(s,route) {
     && (parts.length === 4 || (parts.length === 5 && /^p[0-9]+-[0-9]+$/.test(parts[4])));
 }
 function updateNavigation(parts,s) {
-  const route = parts[0] === 'series' ? '#archive'
-    : parts[0] === 'live' && s?.series ? '#archive'
-    : parts[0] === 'live' ? '#archive' : '#' + parts[0];
+  const route = ['broadcast','archive','series','live'].includes(parts[0]) ? '#broadcast' : '#'+parts[0];
   for (const link of document.querySelectorAll('.bar a')) {
     if (link.getAttribute('href') === route) link.setAttribute('aria-current', parts[0] === 'live' ? 'location' : 'page');
     else link.removeAttribute('aria-current');
@@ -75,19 +73,22 @@ function selections(s) {
 function homePage() {
   const s = sessions[0];
   const lesson = get('talklogs.study.resume', null);
-  const resume = typeof lesson?.title === 'string' && /^#read\/[\w-]+\/[\w-]{11}$/.test(lesson.hash);
+  const hasResume = typeof lesson?.title==='string' && /^#(?:read\/[\w-]+\/[\w-]{11}(?:\/continue)?|book\/\d+\/s\d+|domain\/\d+\/[cg][\d-]+|series\/s[\w-]+)$/.test(lesson.hash);
   const live = memory();
   const liveHref = live ? live.route + (live.anchor ? '/' + live.anchor : '') : page(s,0);
   const courseRoot = assetUrl('study/index.html');
-  const liveColumn = '<section class="edition liveEdition"><h2><a href="#archive">直播听记</a></h2><p class="editionSub">按场次回看对话</p>'+
+  const liveColumn = '<section class="edition liveEdition"><h2><a href="#broadcast">直播听记</a></h2><p class="editionSub">按场次回看对话</p>'+
     '<div class="liveFeature"><div><small>最新一期 · '+date(s)+'</small><h3><a href="'+home(s)+'">'+esc(s.readingTitle||s.title)+'</a></h3>'+
     '<div class="editionLinks"><a href="'+page(s,0)+'">读本期文字稿</a>'+replay(s)+'</div></div>'+fullPoster(s)+'</div>'+
-    '<div class="editionFoot"><a href="#archive">全部场次</a>'+(live?'<a href="'+esc(liveHref)+'">继续读 · '+esc(live.title)+'</a>':'')+'</div></section>';
-  const studyColumn = '<section class="edition studyEdition"><h2><a href="'+courseRoot+'#map">投资悟道</a></h2><p class="editionSub">按问题研读六册投资文稿</p>'+
-    '<div class="studyFeature"><small>估值导读</small><h3><a href="'+courseRoot+'#domain/4/c4">低市盈率为什么未必便宜？</a></h3><div class="stagesLine">建立判断　研究生意　理解价格　行动与修正</div></div>'+
-    '<div class="editionFoot"><a href="'+courseRoot+'#map">学习地图</a><a href="'+courseRoot+'#books">六册原稿</a>'+(resume?'<a href="'+courseRoot+esc(lesson.hash)+'">继续读 · '+esc(lesson.title)+'</a>':'')+'</div></section>';
-  return '<div class="wrap"><section class="identity portal"><h1>悟道渡己</h1><p>渡友整理的直播对话与投资节目文稿</p></section><div class="editions">'+liveColumn+studyColumn+'</div><section class="columns"><div><h2>本场选读</h2>'+topics(s,selections(s))+'<a class="quiet" href="'+home(s)+'">本场目录</a></div><aside><h2>最近场次</h2>'+sessions.slice(1,4).map(archiveRow).join('')+'<a class="quiet" href="#archive">全部场次</a></aside></section></div>';
-
+    '<div class="editionFoot"><a href="#broadcast">进入直播听记</a>'+(live?'<a href="'+esc(liveHref)+'">继续读 · '+esc(live.title)+'</a>':'')+'</div></section>';
+  const studyColumn = '<section class="edition studyEdition"><h2><a href="'+courseRoot+'#map">投资悟道</a></h2><p class="editionSub">六册投资节目文稿，两种读法。</p>'+
+    '<div class="studyChoices"><a href="'+courseRoot+'#map"><strong>学习地图</strong><span>按研究问题选读</span></a><a href="'+courseRoot+'#books"><strong>六册原稿</strong><span>依原有章节在线阅读</span></a></div>'+
+    (hasResume?'<div class="editionFoot"><a href="'+courseRoot+esc(lesson.hash)+'">'+esc(lesson.caption||('继续读 · '+lesson.title))+'</a></div>':'')+'</section>';
+  return '<div class="wrap"><section class="identity portal"><h1>悟道渡己</h1><p>渡友整理的直播对话与投资节目文稿</p></section><div class="editions">'+liveColumn+studyColumn+'</div></div>';
+}
+function broadcastPage(){
+ const s=sessions[0];
+ return '<div class="wrap"><section class="broadcastHead"><h1>直播听记</h1><a href="#archive">全部场次</a></section>'+hero(s,true)+'<section class="columns"><div><h2>本场选读</h2>'+topics(s,selections(s))+'<a class="quiet" href="'+home(s)+'">本场目录</a></div><aside><h2>最近场次</h2>'+sessions.slice(1,4).map(archiveRow).join('')+'<a class="quiet" href="#archive">全部场次</a></aside></section></div>';
 }
 function archive(filter) {
   const choices=[['','全部'],['main','常规直播'],...Object.entries(seriesInfo).map(([k,v])=>[k,v.title])];
@@ -123,7 +124,7 @@ let generation=0,returnTo='';
 async function render(){const ticket=++generation;activeReading=null;let restore=null,tag='全部';let [h,opts='']=location.hash.split('?');const origin=new URLSearchParams(opts).get('from')||'';let parts=h.slice(1).split('/'),s=sessions.find(x=>x.id===parts[1]),key,html;
  returnTo=validOrigin(s,origin)?origin:'';let legacy=h.match(/^#(?:live\/(\d{4}-\d\d-\d\d)\/)?read\/(\d+)\/(\d+)$/);
  if(legacy){let item=sessions.find(x=>x.id===(legacy[1]||'2026-11-14'));if(item){location.replace(legacyTopic(item,+legacy[2],+legacy[3]));return}}
- if(parts[0]==='live'&&s){let n=/^\d+$/.test(parts[3]||'')?s.topics.findIndex(t=>t.legacy===Number(parts[3])-1):s.topics.findIndex(t=>t.key===parts[3]);if(parts[2]==='topic'&&s.topics[n]){s.dialogue=await content(s,'dialogue');if(ticket!==generation)return;html=reader(s,n);key=s.id+'@'+s.topics[n].legacy;restore=[s,page(s,n),s.topics[n].title,parts[4]]}else if(parts[2]==='study'&&['analysis','investment'].includes(parts[3])){let d=fileKeys.indexOf(parts[3]);const doc=await content(s,fileKeys[d]);if(ticket!==generation)return;html=studyPage(s,d,doc);restore=[s,study(s,d),docNames[d],parts[4]]}else if(parts[2]==='originals'){html='<div class="library"><a class="quiet" href="'+home(s)+'">‹ '+s.title+'</a><h1>原稿下载</h1><small>'+issueContext(s)+' · '+s.hosts+'</small>'+(s.sourceNote?'<p class="sourceNote">'+esc(s.sourceNote)+'</p>':'')+'<div class="downloads">'+docNames.map((_,d)=>original(s,d)).join('')+'</div></div>'}else html=sessionPage(s)}else if(parts[0]==='series'&&Object.hasOwn(seriesInfo,parts[1]))html=seriesPage(parts[1]);else if(parts[0]==='archive')html=archive(parts[1]);else if(parts[0]==='themes'){try{tag=decodeURIComponent(parts[1]||tag)}catch{}html=themes(tag)}else if(parts[0]==='about')html='<article class="read"><h1>关于本站</h1><p>最初为方便自己回看和查找，后来整理成站，与渡友分享。</p><h2>直播听记</h2><p>按场次整理对话，附原稿与已有回放。本场交流分析和投资分析由 AI 生成，未经逐篇人工审核。</p><h2>投资悟道</h2><p>六册文稿保留原稿目录，也可沿学习地图按问题阅读。地图与导读由 AI 编排，节目原意可对照原视频。</p></article>';else if(parts[0]==='notes')html=notebook();else html=homePage();
+ if(parts[0]==='live'&&s){let n=/^\d+$/.test(parts[3]||'')?s.topics.findIndex(t=>t.legacy===Number(parts[3])-1):s.topics.findIndex(t=>t.key===parts[3]);if(parts[2]==='topic'&&s.topics[n]){s.dialogue=await content(s,'dialogue');if(ticket!==generation)return;html=reader(s,n);key=s.id+'@'+s.topics[n].legacy;restore=[s,page(s,n),s.topics[n].title,parts[4]]}else if(parts[2]==='study'&&['analysis','investment'].includes(parts[3])){let d=fileKeys.indexOf(parts[3]);const doc=await content(s,fileKeys[d]);if(ticket!==generation)return;html=studyPage(s,d,doc);restore=[s,study(s,d),docNames[d],parts[4]]}else if(parts[2]==='originals'){html='<div class="library"><a class="quiet" href="'+home(s)+'">‹ '+s.title+'</a><h1>原稿下载</h1><small>'+issueContext(s)+' · '+s.hosts+'</small>'+(s.sourceNote?'<p class="sourceNote">'+esc(s.sourceNote)+'</p>':'')+'<div class="downloads">'+docNames.map((_,d)=>original(s,d)).join('')+'</div></div>'}else html=sessionPage(s)}else if(parts[0]==='series'&&Object.hasOwn(seriesInfo,parts[1]))html=seriesPage(parts[1]);else if(parts[0]==='broadcast')html=broadcastPage();else if(parts[0]==='archive')html=archive(parts[1]);else if(parts[0]==='themes'){try{tag=decodeURIComponent(parts[1]||tag)}catch{}html=themes(tag)}else if(parts[0]==='about')html='<article class="read"><h1>关于本站</h1><p>最初为方便自己回看和查找，后来整理成站，与渡友分享。</p><h2>直播听记</h2><p>按场次整理对话，附原稿与已有回放。本场交流分析和投资分析由 AI 生成，未经人工审核。</p><h2>投资悟道</h2><p>六册文稿保留原稿目录，也可沿学习地图按问题阅读。地图与导读由 AI 编排，节目原意可对照原视频。</p></article>';else if(parts[0]==='notes')html=notebook();else html=homePage();
  main.innerHTML=html;updateNavigation(parts,s);if(restore&&returnTo){const back=main.querySelector('.readbar a');if(back){back.href=returnTo;back.textContent='‹ 返回刚才的对话'}}document.title=parts[0]?(main.querySelector('h1')?.textContent||'直播档案')+(parts[0]==='live'?' · 直播听记':'')+' · 悟道渡己':'悟道渡己';let toc=document.querySelector('#toc');if(toc)toc.onchange=()=>location.hash=toc.value;let el=document.querySelector('#note');if(el)el.oninput=()=>{if(el.value.trim())notes[key]=el.value;else delete notes[key];try{localStorage.setItem('jb-notes',JSON.stringify(notes));document.querySelector('#save').textContent='已保存在当前浏览器'}catch{document.querySelector('#save').textContent='未能保存，请复制留存'}};
  let exp=document.querySelector('#export');if(exp)exp.onclick=()=>{let txt=Object.entries(notes).filter(([k])=>noteInfo(k)).map(([k,v])=>{let [s,t]=noteInfo(k);return issueContext(s)+' · '+t+'\n'+v}).join('\n\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='悟道渡己-阅读笔记.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};window.scrollTo(0,0);oldScroll=0;if(restore)setReading(...restore);
  const jump=document.getElementById('jumpResources');if(jump)jump.onclick=()=>main.querySelector('.resources').scrollIntoView();

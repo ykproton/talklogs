@@ -68,7 +68,7 @@ function chapterMenu(sections,route,tail){
 }
 function studyPage(s,d,sections){
  const route=study(s,d),tail=consultParams();
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">依据本场直播整理稿生成，未经逐篇人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">AI 根据本场直播整理稿生成，未经人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
  let ref='';if(sec.source){const {key,anchor,title}=sec.source;ref='<a class="sourceQuote" href="'+home(s)+'/topic/'+key+'/'+anchor+tail+'">对照直播原话 · '+esc(title)+' →</a>'}
  return '<section class="studySection"><'+(subchapter(sec.title)?'h3':'h2')+' data-position id="h'+j+'">'+esc(sec.title)+'</'+(subchapter(sec.title)?'h3':'h2')+'>'+ref+studyBlocks(sec,j)+'</section>'
  }).join('')+'<a class="quiet" href="'+esc(returnTo||home(s))+'">← '+(returnTo?'返回刚才的对话':'本场目录')+'</a></article>'

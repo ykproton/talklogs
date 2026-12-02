@@ -165,3 +165,17 @@ run('state.done[' + JSON.stringify(firstGuide[0]) + '] = true');
 assert.equal(run('resume().id'), firstGuide[1], 'continue after completed lecture');
 run('state = empty()');
 console.log('Verified migration of saved reading positions, separate text versions and continuation after completion.');
+
+const visit=(r,id,chosen)=>run('recordVisit('+JSON.stringify(r)+','+JSON.stringify(id)+','+chosen+')');
+const lookupRoute='g'+articles[firstGuide[1]].group;
+visit('c0',firstGuide[0],true);
+visit(lookupRoute,firstGuide[1],false);
+assert.equal(run('resume().id'),firstGuide[0]);
+assert.equal(run('state.recent[0].id'),firstGuide[1]);
+assert.equal(run('normalize(JSON.parse(JSON.stringify(state))).primary.id'),firstGuide[0]);
+for(const id of firstGuide)run('state.done['+JSON.stringify(id)+']=true');
+assert.equal(run('resume().id'),undefined);
+assert(run('resume().text').includes('返回本组目录'));
+visit(lookupRoute,firstGuide[1],true);
+assert.equal(run('state.primary.ref'),lookupRoute);
+console.log('Verified independent study path, lookup history, completed-group return and deliberate path changes.');
