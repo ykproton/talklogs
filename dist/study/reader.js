@@ -61,7 +61,7 @@ function loc(r){
  if(r[0]==='s')return 'series/'+r;
  return 'domain/'+(r[0]==='c'?r.slice(1):groups[r.slice(1)].d)+'/'+r;
 }
-const empty=()=>({done:{},pos:{},positions:{},recent:[],routes:{},view:'map'});
+const empty=()=>({done:{},reread:{},pos:{},positions:{},recent:[],routes:{},view:'map'});
 let state=empty(),warn='',unread=false,revision=0,current=null,scrollTimer;
 function refFor(r,id){
  const ar=articles[id];
@@ -73,6 +73,7 @@ function normalize(data){
  const clean=empty();
  clean.recent=data.recent.filter(x=>x&&typeof x.ref==='string'&&owns(articles,x.id)&&route(x.ref).includes(x.id)).slice(0,15);
  for(const id of ids){
+   if(typeof data.reread?.[id]==='string' && route(data.reread[id]).includes(id))clean.reread[id]=data.reread[id];
    if(data.done[id]===true)clean.done[id]=true;
    if(Number.isInteger(data.pos[id])&&data.pos[id]>=0){
      clean.pos[id]=data.pos[id];
@@ -115,7 +116,7 @@ function progressTools(){
 const tab=(r,title,active)=>'<a href="#'+r+'"'+(active?' aria-current="page"':'')+'>'+title+'</a>';
 function cover(view){
  const done=count(ids);
- return '<div class="courseHead"><div><h1>投资悟道</h1><p>金冰投资节目的六册文稿，可按问题学习，也可依原稿顺序阅读。</p>'+recovery()+'</div><div class="courseProgress"><strong>'+done+' <span>/ '+ids.length+' 讲</span></strong><span>已读</span>'+(done?'<progress value="'+done+'" max="'+ids.length+'"></progress>':'')+'</div></div><nav class="viewTabs" aria-label="学习方式">'+tab('map','学习地图',view==='map')+tab('books','原稿目录',view==='books')+tab('search','搜索讲题与正文',view==='search')+'</nav>';
+ return '<div class="courseHead"><div><h1>投资悟道</h1><p>按研究问题选读节目文稿，或依六册原稿顺序阅读。</p>'+recovery()+'</div><div class="courseProgress"><strong>'+done+' <span>/ '+ids.length+' 讲</span></strong><span>已读</span>'+(done?'<progress value="'+done+'" max="'+ids.length+'"></progress>':'')+'</div></div><nav class="viewTabs" aria-label="学习方式">'+tab('map','学习地图',view==='map')+tab('books','原稿目录',view==='books')+tab('search','搜索讲题与正文',view==='search')+'</nav>';
 }
 function contentsMeta(r,id){
  const ref=refFor(r,id),time=ref[5]?.split('·')[0].trim();
@@ -171,6 +172,8 @@ function mapPage(){
    html+='</div></section>';
  }
  if(state.recent.length)html+='<details class="utility"><summary>最近阅读</summary><ul class="lessons">'+state.recent.slice(0,6).map(x=>row(x.ref,x.id)).join('')+'</ul></details>';
+ const saved=Object.entries(state.reread);
+ if(saved.length)html+='<details class="utility"><summary>留待重读 · '+saved.length+' 讲</summary><ul class="lessons">'+saved.map(([id,r])=>row(r,id)).join('')+'</ul></details>';
  return html+progressTools();
 }
 function filterButton(){return '<button id="filter" aria-pressed="'+unread+'">'+(unread?'显示全部':'只看未读')+'</button>'}
@@ -190,7 +193,7 @@ function booksPage(){
 function bookPage(b,open){
  const book=books[b];return '<p class="crumb">'+link('books','原稿目录')+'</p><h1>'+esc(book.title)+'</h1><details class="utility"><summary>来源与整理说明</summary>'+book.intro.map(t=>'<p>'+esc(t)+'</p>').join('')+'<a class="textLink" href="originals/'+b+'.docx" download="'+esc(book.title)+'.docx">下载原始 Word 文稿</a></details><div class="sectionTitle"><h2>本册目录</h2>'+filterButton()+'</div>'+book.chapters.map((c,j)=>unread&&count(c.ids)===c.ids.length?'':'<details class="group" id="s'+j+'" '+(open==='s'+j?'open':'')+'><summary>'+esc(c.title)+' <small>已读 '+count(c.ids)+' / '+c.ids.length+'</small></summary>'+listing('b'+b+'-'+j,unread)+'</details>').join('');
 }
-function searchPage(){return cover('search')+'<label for="query" class="searchLabel">搜索投资悟道</label><input id="query" type="search" placeholder="输入讲题、公司或正文中的一句话"><div id="matches"></div>'}
+function searchPage(){return cover('search')+'<label for="query" class="searchLabel">搜索投资悟道</label><input id="query" type="search" placeholder="输入关键词查讲题，回车搜全文"><button type="button" data-full-search>搜全文</button><div id="matches"></div>'}
 function savePosition(){
  if(!current?.moved)return;
  const nodes=app.querySelectorAll('[data-n]');let n=0;
@@ -246,12 +249,16 @@ async function readPage(r,id,rev,anchor){
  const why=r[0]==='c'?guides[+r.slice(1)].find(x=>x[0]===id)?.[1]:'';
  const routeType={b:'原稿',c:'导读',s:'系列',g:'本组'}[r[0]];
  const nextLink=next?readLink(r,next,routeType+'下一讲 · '+articles[next].title,'textLink'):link(loc(r),'读完本组 · 返回目录','textLink');
- app.innerHTML='<article class="courseReader"><p class="crumb">'+readPath(r)+'</p><p class="sequence">'+routeType+'第 '+(n+1)+' / '+list.length+' 讲</p><h1>'+esc(ref[4])+'</h1><p class="meta">'+(date?'节目发布于 '+esc(date)+' · ':'')+'原视频 '+esc(duration)+' · <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">回看原视频</a></p>'+(why?'<p class="reflection">本路径导读 · '+esc(why)+'</p>':'')+toc+'<div class="courseText">'+body+'</div><div class="lessonEnd"><button id="done">'+(state.done[id]?'已读 · 撤销':'标为已读')+'</button>'+nextLink+'</div>'+(series&&r!==series.key?'<p>'+link('series/'+series.key,'完整系列 · '+series.name+'（'+series.items.length+' 讲）','textLink')+'</p>':'')+'<details class="utility"><summary>原册收录与分享</summary>'+ar.refs.map(([b,c,num])=>'<p>'+readLink('b'+b+'-'+c,id,books[b].title+' · 第 '+num+' 讲')+'</p>').join('')+'<button id="share">复制本讲链接</button></details><p class="notice" role="status" id="notice">'+esc(warn)+'</p></article>';
+ app.innerHTML='<article class="courseReader"><p class="crumb">'+readPath(r)+'</p><p class="sequence">投资悟道 / '+esc(books[ref[0]].title)+' / 节目文字整理 · '+routeType+'第 '+(n+1)+' / '+list.length+' 讲</p><h1>'+esc(ref[4])+'</h1><p class="meta">'+(date?'节目发布于 '+esc(date)+' · ':'')+'原视频 '+esc(duration)+' · <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">看原视频</a></p>'+(why?'<p class="reflection">本路径导读 · '+esc(why)+'</p>':'')+toc+'<div class="courseText">'+body+'</div><div class="lessonEnd"><button id="done">'+(state.done[id]?'已读 · 撤销':'标为已读')+'</button><button id="reread" aria-pressed="'+Boolean(state.reread[id])+'">'+(state.reread[id]?'已留待重读':'留待重读')+'</button>'+nextLink+'</div>'+(series&&r!==series.key?'<p>'+link('series/'+series.key,'完整系列 · '+series.name+'（'+series.items.length+' 讲）','textLink')+'</p>':'')+'<details class="utility"><summary>原册收录与分享</summary>'+ar.refs.map(([b,c,num])=>'<p>'+readLink('b'+b+'-'+c,id,books[b].title+' · 第 '+num+' 讲')+'</p>').join('')+'<button id="share">复制本讲链接</button></details><p class="notice" role="status" id="notice">'+esc(warn)+'</p></article>';
  document.title=ref[4]+' · 投资悟道';
  current={id,version,ready:false,moved:false};
  document.querySelector('#done').onclick=e=>{
    if(state.done[id])delete state.done[id];else state.done[id]=true;
    persist();e.target.textContent=state.done[id]?'已读 · 撤销':'标为已读';
+ };
+ document.querySelector('#reread').onclick=e=>{
+   if(state.reread[id])delete state.reread[id];else state.reread[id]=r;
+   persist();e.currentTarget.setAttribute('aria-pressed',String(Boolean(state.reread[id])));e.currentTarget.textContent=state.reread[id]?'已留待重读':'留待重读';
  };
  document.querySelector('#share').onclick=()=>makeCopy(ref[4]+' · 投资悟道\n'+location.href);
  const jump=j=>{
@@ -275,7 +282,7 @@ function bindBackup(){
  if(imp)imp.onchange=async()=>{
    try{
      const s=normalize(JSON.parse(await imp.files[0].text()));
-     Object.assign(state.done,s.done);Object.assign(state.positions,s.positions);Object.assign(state.routes,s.routes);
+     Object.assign(state.reread,s.reread);Object.assign(state.done,s.done);Object.assign(state.positions,s.positions);Object.assign(state.routes,s.routes);
      state.recent=[...s.recent,...state.recent].filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).slice(0,15);
      warn='阅读进度已合并。';persist();render();
    }catch{document.querySelector('#notice').textContent='无法识别此进度文件。'}

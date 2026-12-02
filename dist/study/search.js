@@ -37,14 +37,16 @@ window.StudySearch=(()=>{
       return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     });
   }
-  async function search(raw,onTitles){
+  async function search(raw,onTitles,full=true){
     const q=raw.trim().toLocaleLowerCase();
     const meta=await metadata();
     const entries=new Map(meta.lectures.map(([id,group,title,refs])=>{
       const titleRef=refs.find(r=>r[0].toLocaleLowerCase().includes(q));
       return [id,{id,group,title,refs,titleRef,matches:0,first:null}];
     }));
-    if(onTitles)onTitles([...entries.values()].filter(x=>x.titleRef));
+    const titles=[...entries.values()].filter(x=>x.titleRef);
+    if(!full)return {results:titles,failed:0};
+    if(onTitles)onTitles(titles);
     const parts=await Promise.allSettled(meta.files.map((file,i)=>
       shard(file,meta.lectures.filter(row=>row[4]===i).map(row=>row[0]))));
     for(const part of parts){
@@ -92,15 +94,15 @@ window.StudySearch=(()=>{
     let serial=0,timer;
     const saved=history.state?.studySearch;
     input.value=saved?.q||'';
-    let limit=saved?.limit||pageSize;
+    let limit=saved?.limit||pageSize,full=saved?.full||false;
     function remember(){
-      history.replaceState({...history.state,studySearch:{q:input.value,limit,y:scrollY}},'');
+      history.replaceState({...history.state,studySearch:{q:input.value,limit,full,y:scrollY}},'');
     }
     container.addEventListener('click',e=>{if(e.target.closest('a'))remember()},true);
     function run(restore=false){
       clearTimeout(timer);
       const q=input.value.trim(),ticket=++serial;
-      container.textContent=q?'正在查找讲题和正文…':'';
+      container.textContent=q?(full?'正在查找正文…':'正在查找讲题…'):'';
       if(!q)return;
       timer=setTimeout(async()=>{
         try{
@@ -109,10 +111,10 @@ window.StudySearch=(()=>{
               display(container,titles,q,limit,n=>{limit=n;remember()});
               container.insertAdjacentHTML('beforeend','<p>正在查找正文…</p>');
             }
-          });
+          },full);
           if(ticket!==serial||!container.isConnected)return;
           display(container,results,q,limit,n=>{limit=n;remember()});
-          if(!results.length&&!failed)container.innerHTML='<p>没有找到匹配的讲题或正文。</p>';
+          if(!results.length&&!failed)container.innerHTML=full?'<p>没有找到匹配内容。</p>':'<p>讲题中没有匹配项，可继续搜全文。</p>';
           if(failed){container.insertAdjacentHTML('beforeend','<p>部分正文未能加载。 <button type="button" data-retry>重试</button></p>');container.querySelector('[data-retry]').onclick=()=>run()}
           if(restore)scrollTo(0,saved?.y||0);
         }catch{
@@ -122,7 +124,10 @@ window.StudySearch=(()=>{
         }
       },180);
     }
-    input.oninput=()=>{limit=pageSize;remember();run()};
+    const submit=()=>{if(!input.value.trim())return;full=true;remember();run()};
+    document.querySelector('[data-full-search]').onclick=submit;
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit()};
+    input.oninput=()=>{full=false;limit=pageSize;remember();run()};
     run(true);
   }
   return {search,display,bind};

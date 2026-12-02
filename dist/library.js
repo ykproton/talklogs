@@ -68,7 +68,7 @@ function chapterMenu(sections,route,tail){
 }
 function studyPage(s,d,sections){
  const route=study(s,d),tail=consultParams();
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(original(s,d))+'</div><small>'+issueContext(s)+'　·　'+s.title+'</small><h1>'+docNames[d]+'</h1><p class="credit">非官方 · 本篇作'+ (d===2?'为投资分析':'为直播分析')+'，由 AI 根据直播整理稿生成。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">依据本场直播整理稿生成，未经逐篇人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
  let ref='';if(sec.source){const {key,anchor,title}=sec.source;ref='<a class="sourceQuote" href="'+home(s)+'/topic/'+key+'/'+anchor+tail+'">对照直播原话 · '+esc(title)+' →</a>'}
  return '<section class="studySection"><'+(subchapter(sec.title)?'h3':'h2')+' data-position id="h'+j+'">'+esc(sec.title)+'</'+(subchapter(sec.title)?'h3':'h2')+'>'+ref+studyBlocks(sec,j)+'</section>'
  }).join('')+'<a class="quiet" href="'+esc(returnTo||home(s))+'">← '+(returnTo?'返回刚才的对话':'本场目录')+'</a></article>'
@@ -114,7 +114,7 @@ document.addEventListener('click',async event=>{
  const url=new URL(location.href);url.searchParams.delete('v');url.hash=route+(anchor?'/'+anchor:'');
  const quote=button.dataset.share==='quote';
  const words=selection?.text||target?.textContent.trim()||'';
- const text=quote?'《'+title+'》｜悟道渡己 · 听记\n'+words+'\n'+url.href:url.href;
+ const text=quote?'《'+title+'》｜悟道渡己\n'+words+'\n'+url.href:url.href;
  try{await navigator.clipboard.writeText(text);button.textContent=quote?'段落与链接已复制':'链接已复制'}
  catch{window.prompt('复制到剪贴板',text)}
 });
@@ -167,7 +167,7 @@ function bindSearch(tag){
  const scope=()=>document.querySelector('input[name=scope]:checked').value;
  let version=0,timer,restore=history.state?.search||nextFilterState;
  nextFilterState=null;
- let courseLimit=restore?.courseLimit||24;
+ let courseLimit=restore?.courseLimit||24,full=restore?.full||false;
  if(restore){
   input.value=restore.q;
   const selected=[...document.querySelectorAll('input[name=scope]')].find(el=>el.value===restore.scope);
@@ -175,7 +175,7 @@ function bindSearch(tag){
  }
  function remember(){
   const open=[...hits.querySelectorAll('.match[open]')].map(el=>el.querySelector('a')?.hash);
-  history.replaceState({...history.state,search:{q:input.value,scope:scope(),open,y:window.scrollY,courseLimit}},'');
+  history.replaceState({...history.state,search:{q:input.value,scope:scope(),open,y:window.scrollY,courseLimit,full}},'');
  }
  function restoreResults(){
   if(!restore)return;
@@ -206,6 +206,13 @@ function bindSearch(tag){
   };
   async function findLive(){
    const scopes=all?fileKeys:[choice],lookups=scopes.flatMap(kind=>sessions.map(s=>({s,kind})));
+   if(!full){
+    liveBox.innerHTML=lookups.flatMap(({s,kind})=>{
+     const d=fileKeys.indexOf(kind),entries=d===0?s.topics.map(t=>[t.title,home(s)+'/topic/'+t.key,t.tag]):(s.headings?.[d]||[]).map((title,i)=>[title,study(s,d)+'/h'+i]);
+     entries.unshift([s.title+' · '+docNames[d],d===0?home(s):study(s,d)]);
+     return entries.filter(([title,,cat])=>String(title).toLocaleLowerCase().includes(query)&&(all||!cat||tag==='全部'||cat===tag)).map(([title,url])=>'<a class="hit" href="'+url+'"><small>'+issueContext(s)+' · '+docNames[d]+(d?' · AI 生成':'')+'</small><strong>'+esc(title)+'</strong></a>');
+    }).join('');return;
+   }
    const lists=await Promise.allSettled(lookups.map(({s,kind})=>searchIndex(s,kind)));
    if(!active())return;
    const rendered=new Map();
@@ -225,7 +232,7 @@ function bindSearch(tag){
   async function findCourse(){
    try{
     const show=results=>StudySearch.display(courseBox,results,query,courseLimit,n=>{courseLimit=n;remember()});
-    const {results,failed}=await StudySearch.search(query,titles=>{if(active()&&titles.length){show(titles);courseBox.insertAdjacentHTML('beforeend','<p>正在查找正文…</p>')}});
+    const {results,failed}=await StudySearch.search(query,titles=>{if(active()&&titles.length){show(titles);courseBox.insertAdjacentHTML('beforeend','<p>正在查找正文…</p>')}},full);
     if(!active())return;
     if(results.length)show(results);else courseBox.innerHTML='';
     if(failed)retry('部分投资悟道正文未能加载。');
@@ -234,11 +241,14 @@ function bindSearch(tag){
   timer=setTimeout(async()=>{
    await Promise.all([includeLive&&findLive(),includeCourse&&findCourse()]);
    if(!active())return;
-   if(!hits.textContent.trim())hits.innerHTML='<p>没有找到匹配内容。</p>';
+   if(!hits.textContent.trim())hits.innerHTML=full?'<p>没有找到匹配内容。</p>':'<p>标题中没有匹配项，可继续搜全文。</p>';
    restoreResults();
   },150);
  }
- input.oninput=()=>{restore=null;courseLimit=24;remember();update()};
+ const submit=()=>{if(!input.value.trim())return;full=true;remember();update()};
+ document.querySelector('[data-full-search]').onclick=submit;
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit()};
+ input.oninput=()=>{full=false;restore=null;courseLimit=24;remember();update()};
  document.querySelectorAll('input[name=scope]').forEach(el=>el.onchange=input.oninput);
  update();
 }
