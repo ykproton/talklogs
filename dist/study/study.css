@@ -59,3 +59,8 @@
 .mapDiagram i{position:absolute;right:-2px;top:0;border-radius:50%;width:8px;height:8px;background:var(--accent);outline:2px solid var(--paper)}
 .mapPanel{border-top:1px solid var(--line);padding-top:18px}.mapPanel h2{font-size:1.32rem}.mapPanel section+section{margin-top:28px}.branchLinks{display:grid;gap:14px}
 @media(max-width:720px){.researchSpread{grid-template-columns:1fr;gap:16px}.mapDiagram{height:235px}}
+.mapDiagram .reviewLabel{position:absolute;left:0;top:64%;padding:0 3px;background:var(--paper);font-size:.78rem;color:var(--accent);pointer-events:none}
+.mapPanel .utility{margin:8px 0 14px}.mapPanel .branchLinks{padding:8px 0 14px}
+.volumeShelf small{grid-column:1}.tocItem{display:flex;align-items:baseline;gap:8px}.tocItem .sectionShare{width:auto;white-space:nowrap;font-size:.82rem}
+.tocItem [data-current]{font-weight:bold;background:var(--soft)}.courseReader .readingMeter{position:sticky;top:0;display:block;width:100%;height:3px;border:0;z-index:2}
+@media(max-width:720px){.mapPanel{scroll-margin-top:12px}.mapPanel h2{margin-bottom:10px}}

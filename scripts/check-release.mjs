@@ -34,3 +34,12 @@ for(const s of sessions){
   }
 }
 console.log('Verified '+sessions.length+' sessions, search indexes, sources, downloads and asset versions.');
+
+const pairs=vm.runInNewContext(read('reading-pairs.js').toString()+';readingPairs');
+const course=vm.runInNewContext(read('study/catalog.js').toString()+';study');
+for(const pair of pairs){
+  const session=sessions.find(s=>s.id===pair.session);
+  assert.equal(session?.topics.find(t=>t.key===pair.topic)?.title,pair.topicTitle);
+  assert.equal(course.articles[pair.id]?.title,pair.title);
+  assert(course.groups[pair.route.slice(1)]?.ids.includes(pair.id));
+}

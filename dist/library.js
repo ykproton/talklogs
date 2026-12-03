@@ -22,7 +22,7 @@ function original(s,d) {
  const name=(s.series?seriesLabel(s)+'第'+issueNumber(s)+'期_'+s.title:s.id)+'_'+docNames[d]+'.'+format;
  return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+docNames[d]+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
 }
-function resources(s){return '<section class="resources"><h2>本场资料</h2><div class="studies">'+[1,2].map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · 3 份</summary><div class="downloads">'+docNames.map((_,d)=>original(s,d)).join('')+'</div></details></section>'}
+function resources(s){return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+[1,2].map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · 3 份</summary><div class="downloads">'+docNames.map((_,d)=>original(s,d)).join('')+'</div></details></section>'}
 function inlineStudyText(text) {
  return esc(text).replace(/\\\(([A-Za-z])\\\)/g,'<var>$1</var>');
 }
@@ -68,7 +68,7 @@ function chapterMenu(sections,route,tail){
 }
 function studyPage(s,d,sections){
  const route=study(s,d),tail=consultParams();
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">AI 根据本场直播整理稿生成，未经人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">AI 根据 '+date(s)+' 直播对话整理生成，未经人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
  let ref='';if(sec.source){const {key,anchor,title}=sec.source;ref='<a class="sourceQuote" href="'+home(s)+'/topic/'+key+'/'+anchor+tail+'">对照直播原话 · '+esc(title)+' →</a>'}
  return '<section class="studySection"><'+(subchapter(sec.title)?'h3':'h2')+' data-position id="h'+j+'">'+esc(sec.title)+'</'+(subchapter(sec.title)?'h3':'h2')+'>'+ref+studyBlocks(sec,j)+'</section>'
  }).join('')+'<a class="quiet" href="'+esc(returnTo||home(s))+'">← '+(returnTo?'返回刚才的对话':'本场目录')+'</a></article>'
@@ -175,9 +175,15 @@ function bindSearch(tag){
   const selected=[...document.querySelectorAll('input[name=scope]')].find(el=>el.value===restore.scope);
   if(selected)selected.checked=true;
  }
+ const fillBrowse=()=>{
+  const rows=browse.querySelector('#topicRows');
+  if(browse.open && !rows.childElementCount)rows.innerHTML=browseTopics(tag);
+ };
+ browse.open=Boolean(restore?.browsing||tag!=='全部');
+ browse.ontoggle=fillBrowse;fillBrowse();
  function remember(){
   const open=[...hits.querySelectorAll('.match[open]')].map(el=>el.querySelector('a')?.hash);
-  history.replaceState({...history.state,search:{q:input.value,scope:scope(),open,y:window.scrollY,courseLimit,full}},'');
+  history.replaceState({...history.state,search:{q:input.value,scope:scope(),browsing:browse.open,open,y:window.scrollY,courseLimit,full}},'');
  }
  function restoreResults(){
   if(!restore)return;
@@ -196,7 +202,7 @@ function bindSearch(tag){
   document.querySelector('#tagFilters').hidden=choice!=='dialogue'&&(!all||!!query);
   browse.hidden=!!query||(!all&&choice!=='dialogue');
   if(!query){
-   hits.innerHTML=choice==='dialogue'?'':(all||choice==='course')?'<a class="row" href="study/index.html">浏览投资悟道学习地图</a>':sessions.map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(choice))+'">'+issueContext(s)+'　'+s.title+'</a>').join('');
+   hits.innerHTML=choice==='dialogue'?'':(all||choice==='course')?'<a class="row" href="study/index.html#map">浏览投资悟道学习地图</a>':sessions.map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(choice))+'">'+issueContext(s)+'　'+s.title+'</a>').join('');
    restoreResults();return;
   }
   const includeLive=choice!=='course',includeCourse=all||choice==='course';
@@ -243,6 +249,7 @@ function bindSearch(tag){
   timer=setTimeout(async()=>{
    await Promise.all([includeLive&&findLive(),includeCourse&&findCourse()]);
    if(!active())return;
+   if(liveBox?.children.length)liveBox.insertAdjacentHTML('afterbegin','<h2>直播听记</h2>');
    if(!hits.textContent.trim())hits.innerHTML=full?'<p>没有找到匹配内容。</p>':'<p>标题中没有匹配项，可继续搜全文。</p>';
    restoreResults();
   },150);
