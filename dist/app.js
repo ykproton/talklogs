@@ -76,8 +76,8 @@ function homePage() {
   const live = memory();
   const liveHref = live ? live.route + (live.anchor ? '/' + live.anchor : '') : page(s,0);
   const courseRoot = assetUrl('study/index.html');
-  const liveColumn='<a class="edition liveEdition coverLink" href="#broadcast"><h2>直播听记</h2><div class="liveFeature"><div><small>最新一期 · '+date(s)+'</small><h3>'+esc(s.readingTitle||s.title)+'</h3></div><div class="poster">'+posterImage(s,'')+'</div></div></a>';
-  const studyColumn='<a class="edition studyEdition coverLink" href="'+courseRoot+'#books"><h2>投资悟道</h2><p class="editionSub">投资节目文字集</p><div class="coverSubjects">'+['投资理念','行业分析','企业分析','财务分析','估值','买卖与仓位'].map(t=>'<span>'+t+'</span>').join('')+'</div></a>';
+  const liveColumn='<section class="edition liveEdition liveLead"><div class="liveMast"><strong>直播听记</strong><a href="#broadcast">全部听记</a></div><a class="issueCover" href="'+home(s)+'"><div><small>'+esc(issueLabel(s))+' · '+date(s)+'</small><h2>'+esc(s.readingTitle||s.title)+'</h2></div>'+posterImage(s,'')+'</a></section>';
+  const studyColumn='<a class="edition studyEdition courseCover" href="'+courseRoot+'#map"><div><h2>投资悟道</h2><p>早期投资节目的文字整理</p></div>'+researchMap(true)+'</a>';
   const recent=(live?'<a href="'+esc(liveHref)+'">直播听记 · '+esc(live.title)+'</a>':'')+(hasResume?'<a href="'+courseRoot+esc(lesson.hash)+'">投资悟道 · '+esc(lesson.caption||lesson.title)+'</a>':'');
   return '<div class="wrap"><section class="identity portal"><h1>悟道渡己</h1><p>渡友整理的直播对话与投资节目文稿</p></section><div class="editions">'+liveColumn+studyColumn+'</div>'+(recent?'<section class="homeContinue"><h2>继续阅读</h2>'+recent+'</section>':'')+'</div>';
 

@@ -166,23 +166,25 @@ function listing(r,filter=false){
  }
  return html.join('');
 }
-function mapPage(){
+function mapPage(node){
  const active=state.primary||state.recent[0];
  const activeD=active?(active.ref.startsWith('c')?Number(active.ref.slice(1)):groups[articles[active.id].group].d):null;
- const prompts=['怎样在不确定中作判断？','利润在哪里产生，又由谁留下？','什么样的价格值得付出？','何时行动，何时修正判断？'];
- let html='<p class="crumb">'+link('books','投资悟道')+'</p><h1>学习地图</h1><p class="mapIntro">从建立判断到行动与修正，沿问题选读。</p>';
- if(active)html+='<div class="mapResume">'+recovery()+'<small>已读 '+count(ids)+' / '+ids.length+' 讲</small></div>';
- html+='<div class="learningTrail">';
- stages.forEach(([title,lead,ds],i)=>{
-   const current=ds.includes(activeD);
-   html+='<details id="stage'+i+'" class="trailStage'+(current?' currentStage':'')+'"><summary><span class="stageTitle">'+title+'</span><span class="stageQuestion">'+prompts[i]+'</span>'+(current?'<small>上次读到这里</small>':'')+'</summary><div class="branches">';
-   for(const d of ds){
-     const list=domainIds(d),done=count(list);
-     html+='<details class="domainFold" id="c'+d+'"><summary><strong>'+questions[d]+'</strong><span>'+names[d]+(done?' · 已读 '+done+' / '+list.length:'')+'</span></summary>'+guideList(d)+link('domain/'+d,'查看本领域全部 '+list.length+' 讲','textLink')+'</details>';
-   }
-   html+='</div></details>';
- });
- html+='</div><p class="guideCredit">学习地图与导读由 AI 编排，未经人工审核。</p>';
+ const domainNodes=[0,2,3,4,5,5,6];
+ const last=activeD===null?null:domainNodes[activeD];
+ const deep=/^c[0-6]$/.test(node)?Number(node.slice(1)):null;
+ const selected=deep!==null?domainNodes[deep]:/^n[0-6]$/.test(node)?Number(node.slice(1)):(last??0);
+ const domains=selected===5?(deep===5?[5,4]:[4,5]):domainNodes.flatMap((n,d)=>n===selected?[d]:[]);
+ let panel;
+ if(selected===1){
+   panel='<h2>研究生意</h2><p>利润在哪里产生，又由谁留下？</p><div class="branchLinks">'+[1,2,3].map(d=>link('map/n'+domainNodes[d],questions[d],'textLink')).join('')+'</div>';
+ }else{
+   panel=domains.map(d=>{const list=domainIds(d),done=count(list);
+     return '<section><h2>'+questions[d]+'</h2>'+guideList(d)+link('domain/'+d,'浏览全部 '+list.length+' 讲','textLink')+(done?' <small>已读 '+done+' 讲</small>':'')+'</section>';
+   }).join('');
+ }
+ let html='<div class="sectionTitle"><h1>投资悟道</h1>'+link('books','分篇目录','textLink')+'</div><div class="researchSpread"><section><h2>学习地图</h2>'+researchMap(false,selected,last)+'</section><div class="mapPanel" aria-live="polite">'+panel+'</div></div>';
+ if(active)html+='<div class="mapResume">'+recovery()+'</div>';
+ html+='<p class="guideCredit">学习地图与导读由 AI 编排，未经人工审核。</p>';
  if(state.recent.length)html+='<details class="utility"><summary>最近阅读</summary><ul class="lessons">'+state.recent.slice(0,6).map(x=>row(x.ref,x.id)).join('')+'</ul></details>';
  const saved=Object.entries(state.reread);
  if(saved.length)html+='<details class="utility"><summary>留待重读 · '+saved.length+' 讲</summary><ul class="lessons">'+saved.map(([id,r])=>row(r,id)).join('')+'</ul></details>';
@@ -323,13 +325,15 @@ function bindBackup(){
 async function render(){
  savePosition();current=null;app.onclick=null;clearTimeout(scrollTimer);
  const rev=++revision,[page=state.view,a,b,anchor]=(location.hash.slice(1)||'books').split('/');
- window.scrollTo(0,0);
+ const switching=page==='map' && /^n[0-6]$/.test(a) && app.querySelector('.mapDiagram');
+ if(!switching)window.scrollTo(0,0);
  try{
    if(page==='search'){location.replace('../index.html#themes?scope=course');return}
    if(page==='read'){app.textContent='正在打开文稿…';await readPage(a,b,rev,anchor);return}
    if(page==='map'||page==='books'){state.view=page;persist()}
-   let html=page==='books'?booksPage():page==='book'?bookPage(+a,b):page==='domain'?domain(+a,b):page==='series'?seriesPage(a):mapPage();
+   let html=page==='books'?booksPage():page==='book'?bookPage(+a,b):page==='domain'?domain(+a,b):page==='series'?seriesPage(a):mapPage(a);
    app.innerHTML=html+'<p id="notice" role="status">'+esc(warn)+'</p>';
+   if(switching)app.querySelector('.mapDiagram [aria-current]')?.focus({preventScroll:true});
    document.title=(app.querySelector('h1')?.textContent||'学习地图')+' · 悟道渡己';
    if(['book','map','domain','series'].includes(page)){
      const folds=[...app.querySelectorAll('details')],saved=history.state?.bookList;
@@ -343,10 +347,6 @@ async function render(){
        history.replaceState({...history.state,bookList:{view:location.hash,open,y:window.scrollY}},'');
      };
    }else app.onclick=null;
-   if(page==='map' && a && /^c[0-6]$/.test(a)){
-     const branch=document.getElementById(a);
-     if(branch){branch.closest('.trailStage').open=true;branch.open=true;branch.scrollIntoView()}
-   }
    if(!history.state?.bookList&&b&&/^[gcs][\d-]+$/.test(b))document.getElementById(b)?.scrollIntoView();
    const filter=document.querySelector('#filter');
    if(filter)filter.onclick=()=>{
