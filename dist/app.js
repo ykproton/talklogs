@@ -117,21 +117,28 @@ function pairedReading(s,n){
  const pair=readingPairs.find(x=>x.session===s.id&&x.topic===s.topics[n].key);
  return pair?'<aside class="pair"><small>投资悟道 · 延伸阅读</small><p><a href="'+assetUrl('study/index.html')+'#read/'+pair.route+'/'+pair.id+'">'+esc(pair.title)+'</a></p></aside>':'';
 }
-function topicReplay(session,topic){
+function topicReplay(session,topic,ios){
  const base=session.replayBase||session.videoUrl;
  const start=topic.videoTime?.[0];
  if(!base||!/^\d{2}:[0-5]\d:[0-5]\d$/.test(start))return null;
  const url=new URL(base);
  if(url.origin!=='https://www.bilibili.com'||!/^\/video\/BV[a-zA-Z0-9]+\/?$/.test(url.pathname))return null;
  const [hours,minutes,seconds]=start.split(':').map(Number);
- url.searchParams.set('t',hours*3600+minutes*60+seconds);
+ const offset=hours*3600+minutes*60+seconds;
+ url.searchParams.set('t',offset);
+ if(ios)url.searchParams.set('start_progress',offset*1000);
+ const player=new URL('https://player.bilibili.com/player.html');
+ player.searchParams.set('bvid',url.pathname.split('/')[2]);
+ player.searchParams.set('p',url.searchParams.get('p')||'1');
+ player.searchParams.set('t',offset);
  const label=hours?hours+start.slice(2):minutes+start.slice(5);
- return {href:esc(url.href),label};
+ return {href:esc(url.href),playerHref:esc(player.href),label};
 }
 function reader(s,n){const {title,tag,lead,insight,subheads}=s.topics[n];const current=s.topics[n],body=s.topics.filter(t=>!isAppendix(t)),appendices=s.topics.filter(isAppendix),at=body.indexOf(current);
- const timed=topicReplay(s,current);
- const replayAttrs=timed?'href="'+timed.href+'" target="_blank" rel="noopener noreferrer"':'';
- const toolReplay=timed?'<a '+replayAttrs+'>从本话题开头回看 · '+timed.label+'</a>':replay(s);
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const timed=topicReplay(s,current,ios);
+ const replayAttrs=timed?'href="'+timed.href+'"'+(ios?'':' target="_blank" rel="noopener noreferrer"'):'';
+ const toolReplay=timed?'<a '+replayAttrs+'>从本话题开头回看 · '+timed.label+'</a>'+(ios?'<a href="'+timed.playerHref+'" target="_blank" rel="noopener noreferrer">网页播放 · '+timed.label+'</a>':''):replay(s);
  const replayNote=timed?'<p class="videoTime"><a '+replayAttrs+'>从 '+timed.label+' 看这段回放</a></p>':'';
  const previous=at>0?body[at-1]:null,next=at>=0?body[at+1]:null;
  const menu=readerMenu(body,s,current)+(appendices.length?'<optgroup label="节目附录">'+readerMenu(appendices,s,current,true)+'</optgroup>':'');
