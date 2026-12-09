@@ -2,6 +2,7 @@ const sessions=[
 {
   "id": "wuliaoshi-004",
   "videoUrl": "https://bili2233.cn/i8Q1KgF",
+  "replayBase": "https://www.bilibili.com/video/BV1c4CqzaEFX/?p=1",
   "date": "2026-12-09",
   "series": "wuliaoshi",
   "issue": 4,

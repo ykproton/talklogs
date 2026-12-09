@@ -183,4 +183,5 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 #browse summary{padding:14px 0;font-weight:600}#tagFilters{margin:10px 0}footer{font-size:.85rem}
 
 /* 可选的直播回放定位：仅在带时间轴的正文标题下显示。 */
-.read .videoTime{font-size:13px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;margin:-6px 0 12px;letter-spacing:.01em}
+.read .videoTime{margin:6px 0 18px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.videoTime a{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:.19em}

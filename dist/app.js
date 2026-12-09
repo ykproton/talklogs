@@ -117,15 +117,25 @@ function pairedReading(s,n){
  const pair=readingPairs.find(x=>x.session===s.id&&x.topic===s.topics[n].key);
  return pair?'<aside class="pair"><small>投资悟道 · 延伸阅读</small><p><a href="'+assetUrl('study/index.html')+'#read/'+pair.route+'/'+pair.id+'">'+esc(pair.title)+'</a></p></aside>':'';
 }
-function topicVideoTime(topic){
- const range=topic.videoTime;
- if(!Array.isArray(range)||range.length!==2||!range.every(t=>typeof t==='string'&&/^\d{2}:\d{2}:\d{2}$/.test(t)))return '';
- return '<p class="videoTime">视频位置 <span>'+esc(range.join(' – '))+'</span></p>';
+function topicReplay(session,topic){
+ const base=session.replayBase||session.videoUrl;
+ const start=topic.videoTime?.[0];
+ if(!base||!/^\d{2}:[0-5]\d:[0-5]\d$/.test(start))return null;
+ const url=new URL(base);
+ if(url.origin!=='https://www.bilibili.com'||!/^\/video\/BV[a-zA-Z0-9]+\/?$/.test(url.pathname))return null;
+ const [hours,minutes,seconds]=start.split(':').map(Number);
+ url.searchParams.set('t',hours*3600+minutes*60+seconds);
+ const label=hours?hours+start.slice(2):minutes+start.slice(5);
+ return {href:esc(url.href),label};
 }
 function reader(s,n){const {title,tag,lead,insight,subheads}=s.topics[n];const current=s.topics[n],body=s.topics.filter(t=>!isAppendix(t)),appendices=s.topics.filter(isAppendix),at=body.indexOf(current);
+ const timed=topicReplay(s,current);
+ const replayAttrs=timed?'href="'+timed.href+'" target="_blank" rel="noopener noreferrer"':'';
+ const toolReplay=timed?'<a '+replayAttrs+'>从本话题开头回看 · '+timed.label+'</a>':replay(s);
+ const replayNote=timed?'<p class="videoTime"><a '+replayAttrs+'>从 '+timed.label+' 看这段回放</a></p>':'';
  const previous=at>0?body[at-1]:null,next=at>=0?body[at+1]:null;
  const menu=readerMenu(body,s,current)+(appendices.length?'<optgroup label="节目附录">'+readerMenu(appendices,s,current,true)+'</optgroup>':'');
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a><label><span class="sr">主题目录</span><select id="toc">'+menu+'</select></label>'+readingTools(replay(s)+[1,2].map(d=>'<a data-consult href="'+study(s,d)+'">'+docNames[d]+'</a>').join(''))+'</div><small><a href="'+home(s)+'">'+issueContext(s)+'</a> · 直播对话整理</small><h1>'+title+'</h1>'+topicVideoTime(current)+'<p class="lead">'+lead+'</p>'+Object.entries(subheads).map(([id,label])=>'<a class="caseJump" href="'+page(s,n)+'/'+id+'">'+label+' ↓</a>').join('')+'<div class="dialogue">'+dialogue(s,n)+'</div>'+(insight?'<aside class="insight"><small>阅读旁注</small><p>'+insight+'</p></aside>':'')+'<div class="next"><a class="quiet" href="'+(previous?page(s,s.topics.indexOf(previous)):home(s))+'">← '+(previous?'上一主题':'本场目录')+'</a><a href="'+(next?page(s,s.topics.indexOf(next)):home(s))+'">'+(next?'下一主题 · '+next.title:at<0?'回到本场目录':'读完本场 · 回到本场目录')+'</a></div>'+noteBox(s.id+'@'+s.topics[n].legacy)+pairedReading(s,n)+relatedReading(s,n)+cross(s,n)+'</article>'}
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a><label><span class="sr">主题目录</span><select id="toc">'+menu+'</select></label>'+readingTools(toolReplay+[1,2].map(d=>'<a data-consult href="'+study(s,d)+'">'+docNames[d]+'</a>').join(''))+'</div><small><a href="'+home(s)+'">'+issueContext(s)+'</a> · 直播对话整理</small><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+Object.entries(subheads).map(([id,label])=>'<a class="caseJump" href="'+page(s,n)+'/'+id+'">'+label+' ↓</a>').join('')+'<div class="dialogue">'+dialogue(s,n)+'</div>'+replayNote+(insight?'<aside class="insight"><small>阅读旁注</small><p>'+insight+'</p></aside>':'')+'<div class="next"><a class="quiet" href="'+(previous?page(s,s.topics.indexOf(previous)):home(s))+'">← '+(previous?'上一主题':'本场目录')+'</a><a href="'+(next?page(s,s.topics.indexOf(next)):home(s))+'">'+(next?'下一主题 · '+next.title:at<0?'回到本场目录':'读完本场 · 回到本场目录')+'</a></div>'+noteBox(s.id+'@'+s.topics[n].legacy)+pairedReading(s,n)+relatedReading(s,n)+cross(s,n)+'</article>'}
 function legacyTopic(s,d,i){if(d===0){let n=s.topics.findIndex(t=>t.sections.includes(i));return n<0?home(s):page(s,n)}return s.headings[d]?.[i]&&d>0?study(s,d)+'/h'+i:home(s)}
 function noteInfo(key){if(key.includes('@')){let [id,n]=key.split('@'),s=sessions.find(s=>s.id===id);return s?.topics.find(t=>t.legacy===+n)&&[s,s.topics.find(t=>t.legacy===+n).title,home(s)+'/topic/'+s.topics.find(t=>t.legacy===+n).key]}let keys=key.split('/'),s=keys.length===2?sessions.find(s=>s.id===keys[0]):sessions.find(s=>s.id==='2026-11-14'),[d,i]=keys.pop().split('-');return s?.headings[d]?.[i]&&[s,s.headings[d][i],legacyTopic(s,+d,+i)]}
 function notebook(){let items=Object.entries(notes).filter(([k])=>noteInfo(k));return '<div class="library"><h1>我的笔记</h1><p><a class="textLink" href="study/index.html#backup">备份与恢复</a></p>'+(items.length?'<button id="export">导出笔记</button>':'<p>阅读时可在各主题末尾记下心得。</p>')+items.map(([k,v])=>{let [s,title,url]=noteInfo(k);return '<section class="entry"><small>'+issueContext(s)+'</small><h3><a href="'+url+'">'+esc(title)+' ↗</a></h3><p>'+esc(v)+'</p></section>'}).join('')+'</div>'}
