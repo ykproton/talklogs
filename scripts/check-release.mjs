@@ -17,6 +17,12 @@ const keys=new Set();
 for(const s of sessions){
   assert(!keys.has(s.id),s.id);keys.add(s.id);
   assert(assets['posters/'+s.id+'.jpg'],s.id);
+  for(const t of s.topics){
+    if(!Object.hasOwn(t,'videoTime'))continue;
+    const range=t.videoTime;
+    assert(Array.isArray(range)&&range.length===2&&range.every(v=>typeof v==='string'&&/^\d{2}:[0-5]\d:[0-5]\d$/.test(v)),s.id+'/'+t.key+' videoTime');
+    assert(range[0]<=range[1],s.id+'/'+t.key+' reversed videoTime');
+  }
   const dir='content/'+s.id+'/';
   const dialogue=JSON.parse(read(dir+'dialogue.json'));
   for(const scope of ['dialogue','analysis','investment']){

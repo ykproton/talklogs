@@ -181,3 +181,6 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 .archiveEntry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #ffffff55}.archiveEntry span{font-size:.88rem;color:#e2ebee}
 .bookmark{display:grid;gap:3px}.homeContinue .bookmark{text-decoration:none}.bookmark strong{color:var(--link)}.pick{font:inherit;font-size:.8rem;color:var(--accent);white-space:nowrap}
 #browse summary{padding:14px 0;font-weight:600}#tagFilters{margin:10px 0}footer{font-size:.85rem}
+
+/* 可选的直播回放定位：仅在带时间轴的正文标题下显示。 */
+.read .videoTime{font-size:13px;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums;margin:-6px 0 12px;letter-spacing:.01em}
