@@ -1,7 +1,7 @@
 const sessions=[
 {
   "id": "2026-12-12",
-  "videoUrl": "https://bili2233.cn/nZKc3vh",
+  "videoUrl": "https://bili2233.cn/QHwOR1A",
   "date": "2026-12-12",
   "title": "变化越快，人靠什么立足？",
   "readingTitle": "变化越快，人靠什么立足？",
