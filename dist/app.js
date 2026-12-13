@@ -139,7 +139,9 @@ function reader(s,n){const {title,tag,lead,insight,subheads}=s.topics[n];const c
  const timed=topicReplay(s,current,ios);
  const replayAttrs=timed?'href="'+timed.href+'"'+(ios?'':' target="_blank" rel="noopener noreferrer"'):'';
  const toolReplay=timed?'<a '+replayAttrs+'>从本话题开头回看 · '+timed.label+'</a>'+(ios?'<a href="'+timed.playerHref+'" target="_blank" rel="noopener noreferrer">网页播放 · '+timed.label+'</a>':''):replay(s);
- const replayNote=timed?'<p class="videoTime"><a '+replayAttrs+'>从 '+timed.label+' 看这段回放</a></p>':'';
+ const range=current.videoTime;
+ const hasRange=Array.isArray(range)&&range.length===2&&range.every(v=>typeof v==='string'&&/^\d{2}:[0-5]\d:[0-5]\d$/.test(v));
+ const replayNote=timed?'<p class="videoTime"><a '+replayAttrs+'>从 '+timed.label+' 看这段回放</a></p>':hasRange?'<p class="videoTime">视频位置 '+esc(range.join(' – '))+'</p>':'';
  const previous=at>0?body[at-1]:null,next=at>=0?body[at+1]:null;
  const menu=readerMenu(body,s,current)+(appendices.length?'<optgroup label="节目附录">'+readerMenu(appendices,s,current,true)+'</optgroup>':'');
  return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a><label><span class="sr">主题目录</span><select id="toc">'+menu+'</select></label>'+readingTools(toolReplay+[1,2].map(d=>'<a data-consult href="'+study(s,d)+'">'+docNames[d]+'</a>').join(''))+'</div><small><a href="'+home(s)+'">'+issueContext(s)+'</a> · 直播对话整理</small><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+Object.entries(subheads).map(([id,label])=>'<a class="caseJump" href="'+page(s,n)+'/'+id+'">'+label+' ↓</a>').join('')+'<div class="dialogue">'+dialogue(s,n)+'</div>'+replayNote+(insight?'<aside class="insight"><small>阅读旁注</small><p>'+insight+'</p></aside>':'')+'<div class="next"><a class="quiet" href="'+(previous?page(s,s.topics.indexOf(previous)):home(s))+'">← '+(previous?'上一主题':'本场目录')+'</a><a href="'+(next?page(s,s.topics.indexOf(next)):home(s))+'">'+(next?'下一主题 · '+next.title:at<0?'回到本场目录':'读完本场 · 回到本场目录')+'</a></div>'+noteBox(s.id+'@'+s.topics[n].legacy)+pairedReading(s,n)+relatedReading(s,n)+cross(s,n)+'</article>'}
