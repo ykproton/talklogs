@@ -1,7 +1,8 @@
 const sessions=[
 {
   "id": "2026-12-12",
-  "videoUrl": "https://bili2233.cn/QHwOR1A",
+  "videoUrl": "https://www.bilibili.com/video/BV1zAyMzEEC6/?p=1",
+  "replayBase": "https://www.bilibili.com/video/BV1zAyMzEEC6/?p=1",
   "date": "2026-12-12",
   "title": "变化越快，人靠什么立足？",
   "readingTitle": "变化越快，人靠什么立足？",
@@ -15,7 +16,7 @@ const sessions=[
     "ai-infrastructure"
   ],
   "originalFormat": "md",
-  "sourceNote": "海报预告时间为 20:30；文字稿记载 20:38 起，时长 02:54:24。各话题时间区间沿用原稿，未逐段校准回放。回放使用用户提供的 B 站短链接；暂未核实对应 BV 号。",
+  "sourceNote": "海报预告时间为 20:30；文字稿记载 20:38 起，时长 02:54:24。各话题时间区间沿用原稿，未逐段校准回放。回放使用用户提供的 B 站完整视频地址，支持按话题起始时间定位。",
   "headings": [
     [
       "梁警官事件与青少年暴力",
