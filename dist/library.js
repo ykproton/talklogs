@@ -4,7 +4,7 @@ function assetUrl(path) {
 }
 const docNames=['直播对话稿','交流内容分析','本场投资分析'];
 const fileKeys=['dialogue','analysis','investment'];
-const isAppendix = topic => topic.key === 'show-notes';
+const isAppendix = topic => topic.appendix === true || topic.key === 'show-notes';
 function topicCount(s) {
  const supplements = s.topics.filter(isAppendix).length;
  return (s.topics.length-supplements)+' 个主题'+(supplements?' · '+supplements+' 份附录':'');
@@ -83,7 +83,7 @@ function dialogue(s,n){let last='';return paragraphs(s,n).map(p=>{const label=s.
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
  for(const marker of breaks){const tail=parts.pop(),at=tail.indexOf(marker);if(at>0)parts.push(tail.slice(0,at),tail.slice(at));else parts.push(tail)}
- const body=parts.map(esc).join('<span class="speechBreak"></span>');
+ const body=parts.map(part=>s.id==='wuliaoshi-005'?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
  return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
 function cross(s,n){const item=s.topics[n].cross;if(!item)return '';const [id,key,reason]=item,other=sessions.find(e=>e.id===id),i=other.topics.findIndex(t=>t.key===key);return '<aside class="pair"><small>跨场对读 · '+issueContext(other)+'</small><p>'+reason+'</p><a href="'+page(other,i)+'">'+other.topics[i].title+' →</a></aside>'}
 let activeReading=null,scrollFrame=0;
