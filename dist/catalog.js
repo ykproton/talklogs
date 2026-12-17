@@ -68,6 +68,10 @@ const sessions=[
       "legacy": 0,
       "sections": [
         0
+      ],
+      "videoTime": [
+        "00:00:00",
+        "00:30:16"
       ]
     },
     {
@@ -85,6 +89,10 @@ const sessions=[
       "legacy": 1,
       "sections": [
         1
+      ],
+      "videoTime": [
+        "00:30:17",
+        "00:52:33"
       ]
     },
     {
@@ -102,6 +110,10 @@ const sessions=[
       "legacy": 2,
       "sections": [
         2
+      ],
+      "videoTime": [
+        "00:52:34",
+        "01:26:22"
       ]
     },
     {
@@ -118,6 +130,10 @@ const sessions=[
       "legacy": 3,
       "sections": [
         3
+      ],
+      "videoTime": [
+        "01:26:23",
+        "01:37:49"
       ]
     },
     {
@@ -130,7 +146,11 @@ const sessions=[
       "sections": [
         4
       ],
-      "appendix": true
+      "appendix": true,
+      "videoTime": [
+        "01:37:50",
+        "01:41:10"
+      ]
     },
     {
       "key": "communication-and-values",
@@ -147,6 +167,10 @@ const sessions=[
       "legacy": 5,
       "sections": [
         5
+      ],
+      "videoTime": [
+        "01:41:11",
+        "02:05:00"
       ]
     },
     {
@@ -163,6 +187,10 @@ const sessions=[
       "legacy": 6,
       "sections": [
         6
+      ],
+      "videoTime": [
+        "02:05:01",
+        "02:20:37"
       ]
     },
     {
@@ -174,6 +202,10 @@ const sessions=[
       "legacy": 7,
       "sections": [
         7
+      ],
+      "videoTime": [
+        "02:20:38",
+        "02:23:48"
       ]
     },
     {
@@ -190,6 +222,10 @@ const sessions=[
       "legacy": 8,
       "sections": [
         8
+      ],
+      "videoTime": [
+        "02:23:49",
+        "02:37:02"
       ]
     },
     {
@@ -206,6 +242,10 @@ const sessions=[
       "legacy": 9,
       "sections": [
         9
+      ],
+      "videoTime": [
+        "02:37:03",
+        "02:53:20"
       ]
     },
     {
@@ -218,9 +258,14 @@ const sessions=[
       "sections": [
         10
       ],
-      "appendix": true
+      "appendix": true,
+      "videoTime": [
+        "02:53:21",
+        "02:59:21"
+      ]
     }
-  ]
+  ],
+  "videoUrl": "https://b23.tv/zbeiw1E"
 },
 {
   "id": "2026-12-12",
