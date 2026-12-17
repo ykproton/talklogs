@@ -265,7 +265,8 @@ const sessions=[
       ]
     }
   ],
-  "videoUrl": "https://b23.tv/zbeiw1E"
+  "videoUrl": "https://b23.tv/zbeiw1E",
+  "replayBase": "https://www.bilibili.com/video/BV1b9mRzrEDt/?p=1"
 },
 {
   "id": "2026-12-12",
