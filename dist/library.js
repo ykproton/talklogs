@@ -73,18 +73,18 @@ function studyPage(s,d,sections){
  return '<section class="studySection"><'+(subchapter(sec.title)?'h3':'h2')+' data-position id="h'+j+'">'+esc(sec.title)+'</'+(subchapter(sec.title)?'h3':'h2')+'>'+ref+studyBlocks(sec,j)+'</section>'
  }).join('')+'<a class="quiet" href="'+esc(returnTo||home(s))+'">← '+(returnTo?'返回刚才的对话':'本场目录')+'</a></article>'
 }
-function paragraphs(s,n){return s.dialogue[s.topics[n].key].pars.map(([id,text])=>{
+function paragraphs(s,n){const data=s.dialogue[s.topics[n].key];return data.pars.map(([id,text])=>{if(s.id==='wuliaoshi-005'&&data.sources?.[id]){const name=data.sources[id].speaker;return {id,name,body:text.startsWith(name+'：')?text.slice(name.length+1):text}}
  const pattern=s.id==='2026-11-21'?/^(吉米|金先生|金冰|主持人|听众)：([\s\S]*)$/:/^([^：]{1,14})：([\s\S]*)$/;const m=text.match(pattern);let name=m?.[1]||'';
  if(s.id==='2026-11-14'&&name==='金先生')name='金冰';if(s.id==='2026-11-07'&&name==='嘉宾')name='方言老师';
  return {id,name,body:m?m[2]:text}})}
 const qualifications={'2026-11-14':{'p5-2':'收益率为讲者设定的演算情境，倍数来自口述，未经核算。','p9-8':'这里的百分比是讲者对人性影响的口述估计。','p13-6':'“50 万”是现场对听众借款金额的推测。'}};
-function dialogue(s,n){let last='';return paragraphs(s,n).map(p=>{const label=s.topics[n].subheads[p.id],header=label?'<h2>'+esc(label)+'</h2>':'';
+function dialogue(s,n){let last='';const data=s.dialogue[s.topics[n].key];const segmentEnds=new Map((data.segments||[]).map(seg=>[seg.last,seg.start]));const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return paragraphs(s,n).map(p=>{const label=s.topics[n].subheads[p.id],header=label?'<h2>'+esc(label)+'</h2>':'';
  const by=p.name!==last&&p.name?'<div class="speaker">'+esc(p.name)+'</div>':'';if(p.name)last=p.name;const note=qualifications[s.id]?.[p.id];
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
  for(const marker of breaks){const tail=parts.pop(),at=tail.indexOf(marker);if(at>0)parts.push(tail.slice(0,at),tail.slice(at));else parts.push(tail)}
  const body=parts.map(part=>s.id==='wuliaoshi-005'?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
- return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
+ const start=segmentEnds.get(p.id);const sourceReplay=start?topicReplay(s,{videoTime:[start]},ios):null;const sourceLink=sourceReplay?'<p class="videoTime"><a href="'+sourceReplay.href+'"'+(ios?'':' target="_blank" rel="noopener noreferrer"')+'>原发言起点 · '+sourceReplay.label+'</a>'+(ios?'　<a href="'+sourceReplay.playerHref+'" target="_blank" rel="noopener noreferrer">网页播放</a>':'')+'</p>':'';return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+sourceLink+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
 function cross(s,n){const item=s.topics[n].cross;if(!item)return '';const [id,key,reason]=item,other=sessions.find(e=>e.id===id),i=other.topics.findIndex(t=>t.key===key);return '<aside class="pair"><small>跨场对读 · '+issueContext(other)+'</small><p>'+reason+'</p><a href="'+page(other,i)+'">'+other.topics[i].title+' →</a></aside>'}
 let activeReading=null,scrollFrame=0;
 function memory(){let m=get('jr-main',null)||get('jr-last',null);if(!m)return null;let s=sessions.find(s=>s.id===m.id);if(!s)return null;if(!m.route&&s.topics.find(t=>t.legacy===m.n))return {id:s.id,route:home(s)+'/topic/'+s.topics.find(t=>t.legacy===m.n).key,title:s.topics.find(t=>t.legacy===m.n).title};return m.route?m:null}
