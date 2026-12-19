@@ -1,6 +1,8 @@
 const sessions=[
 {
   "id": "2026-12-19",
+  "videoUrl": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
+  "replayBase": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
   "date": "2026-12-19",
   "title": "从投资到人生，判断力从哪来？",
   "readingTitle": "从投资到人生，判断力从哪来？",
@@ -14,7 +16,7 @@ const sessions=[
     "adult-children"
   ],
   "originalFormat": "md",
-  "sourceNote": "抖音预告 20:30。T01 以合并录屏起点计时，开场前段缺失，尾段有来电和网络中断。原始来源见各篇 Markdown，未确认回放时间轴。",
+  "sourceNote": "抖音预告 20:30。T01 以合并录屏起点计时，开场前段缺失，尾段有来电和网络中断。原始来源见各篇 Markdown，B 站回放由用户提供，时间轴未核准，仅提供整场入口。",
   "headings": [
     [
       "单身、有孩子，怎样过得幸福一点",
