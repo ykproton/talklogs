@@ -72,6 +72,10 @@ const sessions=[
       "legacy": 0,
       "sections": [
         0
+      ],
+      "videoTime": [
+        "00:00:00",
+        "00:02:52"
       ]
     },
     {
@@ -83,6 +87,10 @@ const sessions=[
       "legacy": 1,
       "sections": [
         1
+      ],
+      "videoTime": [
+        "00:02:53",
+        "00:06:47"
       ]
     },
     {
@@ -94,6 +102,10 @@ const sessions=[
       "legacy": 2,
       "sections": [
         2
+      ],
+      "videoTime": [
+        "00:06:48",
+        "00:14:56"
       ]
     },
     {
@@ -105,6 +117,10 @@ const sessions=[
       "legacy": 3,
       "sections": [
         3
+      ],
+      "videoTime": [
+        "00:14:57",
+        "00:19:21"
       ]
     },
     {
@@ -116,6 +132,10 @@ const sessions=[
       "legacy": 4,
       "sections": [
         4
+      ],
+      "videoTime": [
+        "00:19:22",
+        "00:34:09"
       ]
     },
     {
@@ -127,6 +147,10 @@ const sessions=[
       "legacy": 5,
       "sections": [
         5
+      ],
+      "videoTime": [
+        "00:34:10",
+        "00:37:36"
       ]
     },
     {
@@ -138,6 +162,10 @@ const sessions=[
       "legacy": 6,
       "sections": [
         6
+      ],
+      "videoTime": [
+        "00:37:37",
+        "00:43:59"
       ]
     },
     {
@@ -149,6 +177,10 @@ const sessions=[
       "legacy": 7,
       "sections": [
         7
+      ],
+      "videoTime": [
+        "00:44:00",
+        "00:47:59"
       ]
     },
     {
@@ -160,6 +192,10 @@ const sessions=[
       "legacy": 8,
       "sections": [
         8
+      ],
+      "videoTime": [
+        "00:48:00",
+        "00:52:59"
       ]
     },
     {
@@ -171,6 +207,10 @@ const sessions=[
       "legacy": 9,
       "sections": [
         9
+      ],
+      "videoTime": [
+        "00:53:00",
+        "00:58:12"
       ]
     },
     {
@@ -182,6 +222,10 @@ const sessions=[
       "legacy": 10,
       "sections": [
         10
+      ],
+      "videoTime": [
+        "00:58:13",
+        "01:02:14"
       ]
     },
     {
@@ -193,6 +237,10 @@ const sessions=[
       "legacy": 11,
       "sections": [
         11
+      ],
+      "videoTime": [
+        "01:02:15",
+        "01:08:09"
       ]
     },
     {
@@ -204,6 +252,10 @@ const sessions=[
       "legacy": 12,
       "sections": [
         12
+      ],
+      "videoTime": [
+        "01:08:10",
+        "01:14:30"
       ]
     },
     {
@@ -215,6 +267,10 @@ const sessions=[
       "legacy": 13,
       "sections": [
         13
+      ],
+      "videoTime": [
+        "01:14:31",
+        "01:22:30"
       ]
     },
     {
@@ -226,6 +282,10 @@ const sessions=[
       "legacy": 14,
       "sections": [
         14
+      ],
+      "videoTime": [
+        "01:22:31",
+        "01:29:00"
       ]
     },
     {
@@ -237,6 +297,10 @@ const sessions=[
       "legacy": 15,
       "sections": [
         15
+      ],
+      "videoTime": [
+        "01:29:01",
+        "01:38:00"
       ]
     },
     {
@@ -248,6 +312,10 @@ const sessions=[
       "legacy": 16,
       "sections": [
         16
+      ],
+      "videoTime": [
+        "01:38:01",
+        "01:51:00"
       ]
     },
     {
@@ -259,6 +327,10 @@ const sessions=[
       "legacy": 17,
       "sections": [
         17
+      ],
+      "videoTime": [
+        "01:51:01",
+        "02:00:00"
       ]
     },
     {
@@ -270,6 +342,10 @@ const sessions=[
       "legacy": 18,
       "sections": [
         18
+      ],
+      "videoTime": [
+        "02:00:01",
+        "02:10:00"
       ]
     },
     {
@@ -281,6 +357,10 @@ const sessions=[
       "legacy": 19,
       "sections": [
         19
+      ],
+      "videoTime": [
+        "02:10:01",
+        "02:20:00"
       ]
     },
     {
@@ -292,6 +372,10 @@ const sessions=[
       "legacy": 20,
       "sections": [
         20
+      ],
+      "videoTime": [
+        "02:20:01",
+        "02:30:00"
       ]
     },
     {
@@ -303,6 +387,10 @@ const sessions=[
       "legacy": 21,
       "sections": [
         21
+      ],
+      "videoTime": [
+        "02:30:01",
+        "02:45:00"
       ]
     },
     {
@@ -314,6 +402,10 @@ const sessions=[
       "legacy": 22,
       "sections": [
         22
+      ],
+      "videoTime": [
+        "02:45:01",
+        "03:00:00"
       ]
     },
     {
@@ -325,6 +417,10 @@ const sessions=[
       "legacy": 23,
       "sections": [
         23
+      ],
+      "videoTime": [
+        "03:00:01",
+        "03:16:08"
       ]
     }
   ]
