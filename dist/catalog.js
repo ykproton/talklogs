@@ -18,7 +18,7 @@ const sessions=[
   "originalFormat": "md",
   "videoUrl": "https://www.bilibili.com/video/BV1AtUQzdEpF/?p=1",
   "replayBase": "https://www.bilibili.com/video/BV1AtUQzdEpF/?p=1",
-  "sourceNote": "海报预告 20:30，实录记载 20:38 起。海报名单为纽约金冰、BOBO、老司机、贺安山。原稿分段起点未经回放时间轴核准，仅提供整场入口。",
+  "sourceNote": "海报预告 20:30，实录记载 20:38 起。海报名单为纽约金冰、BOBO、老司机、贺安山。原稿与回放时间轴一致，按原稿话题起点回看。",
   "headings": [
     [
       "给22岁儿子的建议，善良怎么看",
@@ -67,7 +67,7 @@ const sessions=[
       "key": "character",
       "title": "给22岁儿子的建议，善良怎么看",
       "tag": "人生",
-      "lead": "整理实录。依据本期带时间轴的对话稿，按讨论顺序归并发言，保留原稿分段起点（全程约3小时16分，至03:16:08），非逐字引语。文中经历、转述、对群体的概括和未来预测均属发言人陈述。 原稿起点 00:00:00",
+      "lead": "整理实录。依据本期带时间轴的对话稿，按讨论顺序归并发言，保留原稿分段起点（全程约3小时16分，至03:16:08），非逐字引语。文中经历、转述、对群体的概括和未来预测均属发言人陈述。",
       "subheads": {},
       "legacy": 0,
       "sections": [
@@ -78,7 +78,7 @@ const sessions=[
       "key": "choosing",
       "title": "接着上期聊，选股和择偶哪里相像",
       "tag": "人生",
-      "lead": "原稿起点 00:02:53",
+      "lead": "",
       "subheads": {},
       "legacy": 1,
       "sections": [
@@ -89,7 +89,7 @@ const sessions=[
       "key": "gifts",
       "title": "相亲表上的数字，和第一份礼物",
       "tag": "人生",
-      "lead": "原稿起点 00:06:48",
+      "lead": "",
       "subheads": {},
       "legacy": 2,
       "sections": [
@@ -100,7 +100,7 @@ const sessions=[
       "key": "straw-hat",
       "title": "一顶76元的草帽",
       "tag": "人生",
-      "lead": "原稿起点 00:14:57",
+      "lead": "",
       "subheads": {},
       "legacy": 3,
       "sections": [
@@ -111,7 +111,7 @@ const sessions=[
       "key": "money-values",
       "title": "条件相当，钱也要花得合拍吗",
       "tag": "人生",
-      "lead": "原稿起点 00:19:22",
+      "lead": "",
       "subheads": {},
       "legacy": 4,
       "sections": [
@@ -122,7 +122,7 @@ const sessions=[
       "key": "saving",
       "title": "省钱和挣钱，哪个更重要",
       "tag": "投资",
-      "lead": "原稿起点 00:34:10",
+      "lead": "",
       "subheads": {},
       "legacy": 5,
       "sections": [
@@ -133,7 +133,7 @@ const sessions=[
       "key": "public-private",
       "title": "外面口碑好，回家却伤害家人，婚前怎么看",
       "tag": "人生",
-      "lead": "原稿起点 00:37:37",
+      "lead": "",
       "subheads": {},
       "legacy": 6,
       "sections": [
@@ -144,7 +144,7 @@ const sessions=[
       "key": "travel",
       "title": "住在一起，还是一起出趟远门",
       "tag": "人生",
-      "lead": "原稿起点 00:44:00",
+      "lead": "",
       "subheads": {},
       "legacy": 7,
       "sections": [
@@ -155,7 +155,7 @@ const sessions=[
       "key": "daily-life",
       "title": "过不去的生活细节与家庭分工",
       "tag": "人生",
-      "lead": "原稿起点 00:48:00",
+      "lead": "",
       "subheads": {},
       "legacy": 8,
       "sections": [
@@ -166,7 +166,7 @@ const sessions=[
       "key": "razor",
       "title": "一把电动剃须刀，和看人的眼力",
       "tag": "人生",
-      "lead": "原稿起点 00:53:00",
+      "lead": "",
       "subheads": {},
       "legacy": 9,
       "sections": [
@@ -177,7 +177,7 @@ const sessions=[
       "key": "conflict",
       "title": "争执过后，他为什么回来找你",
       "tag": "人生",
-      "lead": "原稿起点 00:58:13",
+      "lead": "",
       "subheads": {},
       "legacy": 10,
       "sections": [
@@ -188,7 +188,7 @@ const sessions=[
       "key": "reflection",
       "title": "谁先提高了嗓门",
       "tag": "人生",
-      "lead": "原稿起点 01:02:15",
+      "lead": "",
       "subheads": {},
       "legacy": 11,
       "sections": [
@@ -199,7 +199,7 @@ const sessions=[
       "key": "wutai",
       "title": "能挣钱，也愿意做彼此的战友",
       "tag": "人生",
-      "lead": "原稿起点 01:08:10",
+      "lead": "",
       "subheads": {},
       "legacy": 12,
       "sections": [
@@ -210,7 +210,7 @@ const sessions=[
       "key": "independence",
       "title": "对女儿和对妻子，期待为什么不同",
       "tag": "人生",
-      "lead": "原稿起点 01:14:31",
+      "lead": "",
       "subheads": {},
       "legacy": 13,
       "sections": [
@@ -221,7 +221,7 @@ const sessions=[
       "key": "timing",
       "title": "择偶的机会随年龄怎么变",
       "tag": "人生",
-      "lead": "原稿起点 01:22:31",
+      "lead": "",
       "subheads": {},
       "legacy": 14,
       "sections": [
@@ -232,7 +232,7 @@ const sessions=[
       "key": "character-first",
       "title": "家底与潜力之外，什么条件不能让",
       "tag": "人生",
-      "lead": "原稿起点 01:29:01",
+      "lead": "",
       "subheads": {},
       "legacy": 15,
       "sections": [
@@ -243,7 +243,7 @@ const sessions=[
       "key": "inheritance",
       "title": "从相亲帖里的身家谈到孩子能继承什么",
       "tag": "人生",
-      "lead": "原稿起点 01:38:01",
+      "lead": "",
       "subheads": {},
       "legacy": 16,
       "sections": [
@@ -254,7 +254,7 @@ const sessions=[
       "key": "expectations",
       "title": "拿掉哪些条件，才有机会认识更多人",
       "tag": "人生",
-      "lead": "原稿起点 01:51:01",
+      "lead": "",
       "subheads": {},
       "legacy": 17,
       "sections": [
@@ -265,7 +265,7 @@ const sessions=[
       "key": "companionship",
       "title": "结婚二十五年，波波怎么看陪伴和孤独",
       "tag": "人生",
-      "lead": "原稿起点 02:00:01",
+      "lead": "",
       "subheads": {},
       "legacy": 18,
       "sections": [
@@ -276,7 +276,7 @@ const sessions=[
       "key": "appreciation",
       "title": "选定以后，能不能有意多看对方的长处",
       "tag": "人生",
-      "lead": "原稿起点 02:10:01",
+      "lead": "",
       "subheads": {},
       "legacy": 19,
       "sections": [
@@ -287,7 +287,7 @@ const sessions=[
       "key": "responsibility",
       "title": "如果容貌会变，往后靠什么相守",
       "tag": "人生",
-      "lead": "原稿起点 02:20:01",
+      "lead": "",
       "subheads": {},
       "legacy": 20,
       "sections": [
@@ -298,7 +298,7 @@ const sessions=[
       "key": "meeting",
       "title": "一位爱宅在家的投资者，怎么找伴侣",
       "tag": "人生",
-      "lead": "原稿起点 02:30:01",
+      "lead": "",
       "subheads": {},
       "legacy": 21,
       "sections": [
@@ -309,7 +309,7 @@ const sessions=[
       "key": "spending",
       "title": "一个爱花，一个爱省，家里的钱谁来管",
       "tag": "人生",
-      "lead": "原稿起点 02:45:01",
+      "lead": "",
       "subheads": {},
       "legacy": 22,
       "sections": [
@@ -320,7 +320,7 @@ const sessions=[
       "key": "habits",
       "title": "相亲用团购券，读书旅行却舍得花钱",
       "tag": "投资",
-      "lead": "原稿起点 03:00:01",
+      "lead": "",
       "subheads": {},
       "legacy": 23,
       "sections": [
