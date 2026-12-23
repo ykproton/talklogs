@@ -1,5 +1,335 @@
 const sessions=[
 {
+  "id": "wuliaoshi-006",
+  "date": "2026-12-23",
+  "series": "wuliaoshi",
+  "issue": 6,
+  "title": "婚恋如交易？选股如选妻？",
+  "readingTitle": "婚恋如交易？选股如选妻？",
+  "hosts": "纽约金冰、BOBO、老司机",
+  "timeLabel": "20:30",
+  "venue": "抖音",
+  "desc": "如何用投资的智慧选择伴侣？从一顶草帽、一把剃须刀聊到冲突中的反省、家庭用钱和长期陪伴。",
+  "picks": [
+    "straw-hat",
+    "conflict",
+    "spending"
+  ],
+  "originalFormat": "md",
+  "videoUrl": "https://www.bilibili.com/video/BV1AtUQzdEpF/?p=1",
+  "replayBase": "https://www.bilibili.com/video/BV1AtUQzdEpF/?p=1",
+  "sourceNote": "海报预告 20:30，实录记载 20:38 起。海报名单为纽约金冰、BOBO、老司机、贺安山。原稿分段起点未经回放时间轴核准，仅提供整场入口。",
+  "headings": [
+    [
+      "给22岁儿子的建议，善良怎么看",
+      "接着上期聊，选股和择偶哪里相像",
+      "相亲表上的数字，和第一份礼物",
+      "一顶76元的草帽",
+      "条件相当，钱也要花得合拍吗",
+      "省钱和挣钱，哪个更重要",
+      "外面口碑好，回家却伤害家人，婚前怎么看",
+      "住在一起，还是一起出趟远门",
+      "过不去的生活细节与家庭分工",
+      "一把电动剃须刀，和看人的眼力",
+      "争执过后，他为什么回来找你",
+      "谁先提高了嗓门",
+      "能挣钱，也愿意做彼此的战友",
+      "对女儿和对妻子，期待为什么不同",
+      "择偶的机会随年龄怎么变",
+      "家底与潜力之外，什么条件不能让",
+      "从相亲帖里的身家谈到孩子能继承什么",
+      "拿掉哪些条件，才有机会认识更多人",
+      "结婚二十五年，波波怎么看陪伴和孤独",
+      "选定以后，能不能有意多看对方的长处",
+      "如果容貌会变，往后靠什么相守",
+      "一位爱宅在家的投资者，怎么找伴侣",
+      "一个爱花，一个爱省，家里的钱谁来管",
+      "相亲用团购券，读书旅行却舍得花钱"
+    ],
+    [
+      "你在观察一个人，也在改变他｜无聊室第006期·直播分析",
+      "一顶草帽，能看出几件事",
+      "两年没有吵过架，可能只相当于观察了一次",
+      "为什么一句“你说得对”还不够",
+      "多看优点，会不会把自己说服过头",
+      "谁可以放心地说不"
+    ],
+    [
+      "CEO说行业不好，投资者接下来该查什么？｜无聊室第006期·投资分析",
+      "把两年的报告倒过来读",
+      "追究一个决定，先把后来知道的事遮住",
+      "承认错误以后，下一笔钱去了哪里",
+      "最后，把同一个问题留给股东"
+    ]
+  ],
+  "topics": [
+    {
+      "key": "character",
+      "title": "给22岁儿子的建议，善良怎么看",
+      "tag": "人生",
+      "lead": "整理实录。依据本期带时间轴的对话稿，按讨论顺序归并发言，保留原稿分段起点（全程约3小时16分，至03:16:08），非逐字引语。文中经历、转述、对群体的概括和未来预测均属发言人陈述。 原稿起点 00:00:00",
+      "subheads": {},
+      "legacy": 0,
+      "sections": [
+        0
+      ]
+    },
+    {
+      "key": "choosing",
+      "title": "接着上期聊，选股和择偶哪里相像",
+      "tag": "人生",
+      "lead": "原稿起点 00:02:53",
+      "subheads": {},
+      "legacy": 1,
+      "sections": [
+        1
+      ]
+    },
+    {
+      "key": "gifts",
+      "title": "相亲表上的数字，和第一份礼物",
+      "tag": "人生",
+      "lead": "原稿起点 00:06:48",
+      "subheads": {},
+      "legacy": 2,
+      "sections": [
+        2
+      ]
+    },
+    {
+      "key": "straw-hat",
+      "title": "一顶76元的草帽",
+      "tag": "人生",
+      "lead": "原稿起点 00:14:57",
+      "subheads": {},
+      "legacy": 3,
+      "sections": [
+        3
+      ]
+    },
+    {
+      "key": "money-values",
+      "title": "条件相当，钱也要花得合拍吗",
+      "tag": "人生",
+      "lead": "原稿起点 00:19:22",
+      "subheads": {},
+      "legacy": 4,
+      "sections": [
+        4
+      ]
+    },
+    {
+      "key": "saving",
+      "title": "省钱和挣钱，哪个更重要",
+      "tag": "投资",
+      "lead": "原稿起点 00:34:10",
+      "subheads": {},
+      "legacy": 5,
+      "sections": [
+        5
+      ]
+    },
+    {
+      "key": "public-private",
+      "title": "外面口碑好，回家却伤害家人，婚前怎么看",
+      "tag": "人生",
+      "lead": "原稿起点 00:37:37",
+      "subheads": {},
+      "legacy": 6,
+      "sections": [
+        6
+      ]
+    },
+    {
+      "key": "travel",
+      "title": "住在一起，还是一起出趟远门",
+      "tag": "人生",
+      "lead": "原稿起点 00:44:00",
+      "subheads": {},
+      "legacy": 7,
+      "sections": [
+        7
+      ]
+    },
+    {
+      "key": "daily-life",
+      "title": "过不去的生活细节与家庭分工",
+      "tag": "人生",
+      "lead": "原稿起点 00:48:00",
+      "subheads": {},
+      "legacy": 8,
+      "sections": [
+        8
+      ]
+    },
+    {
+      "key": "razor",
+      "title": "一把电动剃须刀，和看人的眼力",
+      "tag": "人生",
+      "lead": "原稿起点 00:53:00",
+      "subheads": {},
+      "legacy": 9,
+      "sections": [
+        9
+      ]
+    },
+    {
+      "key": "conflict",
+      "title": "争执过后，他为什么回来找你",
+      "tag": "人生",
+      "lead": "原稿起点 00:58:13",
+      "subheads": {},
+      "legacy": 10,
+      "sections": [
+        10
+      ]
+    },
+    {
+      "key": "reflection",
+      "title": "谁先提高了嗓门",
+      "tag": "人生",
+      "lead": "原稿起点 01:02:15",
+      "subheads": {},
+      "legacy": 11,
+      "sections": [
+        11
+      ]
+    },
+    {
+      "key": "wutai",
+      "title": "能挣钱，也愿意做彼此的战友",
+      "tag": "人生",
+      "lead": "原稿起点 01:08:10",
+      "subheads": {},
+      "legacy": 12,
+      "sections": [
+        12
+      ]
+    },
+    {
+      "key": "independence",
+      "title": "对女儿和对妻子，期待为什么不同",
+      "tag": "人生",
+      "lead": "原稿起点 01:14:31",
+      "subheads": {},
+      "legacy": 13,
+      "sections": [
+        13
+      ]
+    },
+    {
+      "key": "timing",
+      "title": "择偶的机会随年龄怎么变",
+      "tag": "人生",
+      "lead": "原稿起点 01:22:31",
+      "subheads": {},
+      "legacy": 14,
+      "sections": [
+        14
+      ]
+    },
+    {
+      "key": "character-first",
+      "title": "家底与潜力之外，什么条件不能让",
+      "tag": "人生",
+      "lead": "原稿起点 01:29:01",
+      "subheads": {},
+      "legacy": 15,
+      "sections": [
+        15
+      ]
+    },
+    {
+      "key": "inheritance",
+      "title": "从相亲帖里的身家谈到孩子能继承什么",
+      "tag": "人生",
+      "lead": "原稿起点 01:38:01",
+      "subheads": {},
+      "legacy": 16,
+      "sections": [
+        16
+      ]
+    },
+    {
+      "key": "expectations",
+      "title": "拿掉哪些条件，才有机会认识更多人",
+      "tag": "人生",
+      "lead": "原稿起点 01:51:01",
+      "subheads": {},
+      "legacy": 17,
+      "sections": [
+        17
+      ]
+    },
+    {
+      "key": "companionship",
+      "title": "结婚二十五年，波波怎么看陪伴和孤独",
+      "tag": "人生",
+      "lead": "原稿起点 02:00:01",
+      "subheads": {},
+      "legacy": 18,
+      "sections": [
+        18
+      ]
+    },
+    {
+      "key": "appreciation",
+      "title": "选定以后，能不能有意多看对方的长处",
+      "tag": "人生",
+      "lead": "原稿起点 02:10:01",
+      "subheads": {},
+      "legacy": 19,
+      "sections": [
+        19
+      ]
+    },
+    {
+      "key": "responsibility",
+      "title": "如果容貌会变，往后靠什么相守",
+      "tag": "人生",
+      "lead": "原稿起点 02:20:01",
+      "subheads": {},
+      "legacy": 20,
+      "sections": [
+        20
+      ]
+    },
+    {
+      "key": "meeting",
+      "title": "一位爱宅在家的投资者，怎么找伴侣",
+      "tag": "人生",
+      "lead": "原稿起点 02:30:01",
+      "subheads": {},
+      "legacy": 21,
+      "sections": [
+        21
+      ]
+    },
+    {
+      "key": "spending",
+      "title": "一个爱花，一个爱省，家里的钱谁来管",
+      "tag": "人生",
+      "lead": "原稿起点 02:45:01",
+      "subheads": {},
+      "legacy": 22,
+      "sections": [
+        22
+      ]
+    },
+    {
+      "key": "habits",
+      "title": "相亲用团购券，读书旅行却舍得花钱",
+      "tag": "投资",
+      "lead": "原稿起点 03:00:01",
+      "subheads": {},
+      "legacy": 23,
+      "sections": [
+        23
+      ]
+    }
+  ]
+},
+{
   "id": "2026-12-19",
   "videoUrl": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
   "replayBase": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
