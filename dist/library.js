@@ -87,9 +87,27 @@ function dialogue(s,n){let last='';return paragraphs(s,n).map(p=>{const label=s.
  return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
 function cross(s,n){const item=s.topics[n].cross;if(!item)return '';const [id,key,reason]=item,other=sessions.find(e=>e.id===id),i=other.topics.findIndex(t=>t.key===key);return '<aside class="pair"><small>跨场对读 · '+issueContext(other)+'</small><p>'+reason+'</p><a href="'+page(other,i)+'">'+other.topics[i].title+' →</a></aside>'}
 let activeReading=null,scrollFrame=0;
-function memory(){let m=get('jr-main',null)||get('jr-last',null);if(!m)return null;let s=sessions.find(s=>s.id===m.id);if(!s)return null;if(!m.route&&s.topics.find(t=>t.legacy===m.n))return {id:s.id,route:home(s)+'/topic/'+s.topics.find(t=>t.legacy===m.n).key,title:s.topics.find(t=>t.legacy===m.n).title};return m.route?m:null}
+// Older links and saved positions refer to the topics before they were joined.
+function chapterPosition(s, key, anchor) {
+ const rows=s?.legacyChapters;
+ if(!rows)return null;
+ const row=typeof key==='number'?rows[key]:rows.find(r=>r[0]===key);
+ if(!row)return null;
+ const [oldKey,n,offsets]=row, topic=s.topics[n];
+ const match=/^p(\d+)-(\d+)$/.exec(anchor||'');
+ const offset=match && rows[+match[1]]===row ? offsets[+match[2]] : undefined;
+ const target=offset??(oldKey!==topic.key?offsets[0]:null);
+ return {route:page(s,n),title:topic.title,anchor:target==null?anchor:'p'+(100+n)+'-'+target};
+}
+function chapterMemory(m,s) {
+ if(!m||!s?.legacyChapters||m.id!==s.id)return m;
+ const k=m.route?.split('/topic/')[1]??m.n;
+ const pos=chapterPosition(s,k,m.anchor);
+ return pos?{...m,...pos}:m;
+}
+function memory(){let m=get('jr-main',null)||get('jr-last',null);if(!m)return null;let s=sessions.find(s=>s.id===m.id);if(!s)return null;m=chapterMemory(m,s);if(!m.route&&s.topics.find(t=>t.legacy===m.n))return {id:s.id,route:home(s)+'/topic/'+s.topics.find(t=>t.legacy===m.n).key,title:s.topics.find(t=>t.legacy===m.n).title};return m.route?m:null}
 function episodeMemory(s) {
- const last=get('jr-episode:'+s.id,null)||memory();
+ const last=chapterMemory(get('jr-episode:'+s.id,null)||memory(),s);
  return last?.id===s.id&&validOrigin(s,last.route)?last:null;
 }
 function resumeLink(){let m=memory();if(!m)return '';return '<a class="resumeCard" href="'+esc(m.route+(m.anchor?'/'+m.anchor:''))+'"><small>继续阅读　·　'+esc(issueContext(sessions.find(s=>s.id===m.id)))+'</small><strong>'+esc(m.title)+'　→</strong>'+(m.snippet?'<span>'+esc(m.snippet)+'…</span>':'')+'</a>'}
@@ -123,7 +141,7 @@ function savePlace(){if(!activeReading)return;const {nodes,id,route,title}=activ
  const previous=memory();if(!get('jr-main',null)&&previous?.route.includes('/topic/'))localStorage.setItem('jr-main',JSON.stringify(previous));
  localStorage.setItem('jr-pos:'+route,value);localStorage.setItem('jr-last',value);
  if(route.includes('/topic/')){localStorage.setItem('jr-main',value);localStorage.setItem('jr-episode:'+id,value)}activeReading.recorded=true}catch{}}
-function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){p.scrollIntoView({block:'start'});if(explicit)p.classList.add('landed')}}savePlace()}
+function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor&&s.legacyChapters)anchor=chapterPosition(s,route.split('/topic/')[1],anchor)?.anchor||anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){p.scrollIntoView({block:'start'});if(explicit)p.classList.add('landed')}}savePlace()}
 let oldScroll=0;
 window.addEventListener('scroll',()=>{if(!activeReading||scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;const y=window.scrollY;if(activeReading){if(Math.abs(y-oldScroll)>4)main.querySelector('.readbar')?.classList.toggle('hideBar',y>oldScroll&&y>150);savePlace()}oldScroll=y})},{passive:true});
 window.addEventListener('pagehide',savePlace);
