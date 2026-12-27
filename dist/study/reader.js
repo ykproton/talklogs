@@ -294,7 +294,7 @@ async function readPage(r,id,rev,anchor){
  const routeType={b:'原稿',c:'导读',s:'系列',g:'本组'}[r[0]];
  const nextLink=next?readLink(r,next,routeType+'下一讲 · '+articles[next].title,'textLink'):link(loc(r),'读完本组 · 返回目录','textLink');
  app.innerHTML='<article class="courseReader"><progress class="readingMeter" max="1" value="0" aria-label="本讲阅读位置"></progress><p class="crumb">'+readPath(r)+'</p><p class="sequence">投资悟道 / '+esc(books[ref[0]].title)+' / 节目文字整理 · '+routeType+'第 '+(n+1)+' / '+list.length+' 讲</p><h1>'+esc(ref[4])+'</h1><p class="meta">'+(date?'节目发布于 '+esc(date)+' · ':'')+'原视频 '+esc(duration)+' · <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">看原视频</a></p>'+(why?'<p class="reflection">AI 编排的导读 · '+esc(why)+'</p>':'')+toc+'<div class="courseText">'+body+'</div>'+paired+'<div class="lessonEnd"><button id="done">'+(state.done[id]?'已读 · 撤销':'标为已读')+'</button><button id="reread" aria-pressed="'+Boolean(state.reread[id])+'">'+(state.reread[id]?'已留待重读':'留待重读')+'</button>'+nextLink+'</div>'+(series&&r!==series.key?'<p>'+link('series/'+series.key,'完整系列 · '+series.name+'（'+series.items.length+' 讲）','textLink')+'</p>':'')+'<details class="utility"><summary>原册收录与分享</summary>'+ar.refs.map(([b,c,num])=>'<p>'+readLink('b'+b+'-'+c,id,books[b].title+' · 第 '+num+' 讲')+'</p>').join('')+'<button id="share">复制本讲链接</button></details><p class="notice" role="status" id="notice">'+esc(warn)+'</p></article>';
- document.title=ref[4]+' · 投资悟道';
+ document.title=ref[4]+' · 投资悟道';studyView('read',id);
  current={id,version,primary:chosen,ready:false,moved:false};
  document.querySelector('#done').onclick=e=>{
    if(state.done[id])delete state.done[id];else state.done[id]=true;
@@ -345,13 +345,18 @@ function bindBackup(){
    }catch{document.querySelector('#notice').textContent='无法识别此进度文件。'}
  };
 }
+function studyView(kind,id){
+ const url='/study/'+kind+(id?'/'+encodeURIComponent(id):'');
+ window.talklogsView={url,title:kind==='read'?document.title:kind,kind,reading:kind==='read'};
+ window.dispatchEvent(new CustomEvent('talklogs-view',{detail:window.talklogsView}));
+}
 async function render(){
  savePosition();current=null;app.onclick=null;clearTimeout(scrollTimer);
  const rev=++revision,[page=state.view,a,b,anchor]=(location.hash.slice(1)||'books').split('/');
  const switching=page==='map' && /^[nc][0-6]$/.test(a) && app.querySelector('.mapDiagram');
  if(!switching)window.scrollTo(0,0);
  try{
-   if(page==='backup'){app.innerHTML='<p class="crumb">'+link('map','学习地图')+'</p><h1>阅读备份</h1>'+progressTools()+'<p id="notice" role="status"></p>';app.querySelector('details').open=true;bindBackup();document.title='阅读备份 · 悟道渡己';return}
+   if(page==='backup'){app.innerHTML='<p class="crumb">'+link('map','学习地图')+'</p><h1>阅读备份</h1>'+progressTools()+'<p id="notice" role="status"></p>';app.querySelector('details').open=true;bindBackup();document.title='阅读备份 · 悟道渡己';studyView('backup');return}
    if(page==='search'){location.replace('../index.html#themes?scope=course');return}
    if(page==='read'){app.textContent='正在打开文稿…';await readPage(a,b,rev,anchor);return}
    if(page==='map'||page==='books'){state.view=page;persist()}
@@ -381,6 +386,7 @@ async function render(){
    };
    const input=document.querySelector('#query');if(input)StudySearch.bind(input,document.querySelector('#matches'));
    bindBackup();
+   studyView(['books','book','domain','series'].includes(page)?page:'map');
  }catch{app.innerHTML='<p>暂时无法打开此页。'+link('map','返回学习地图')+'</p>'}
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
