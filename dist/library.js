@@ -4,6 +4,9 @@ function assetUrl(path) {
 }
 const docNames=['直播对话稿','交流内容分析','本场投资分析'];
 const fileKeys=['dialogue','analysis','investment'];
+const availableDocs=s=>s.documents||fileKeys;
+const docIndices=s=>availableDocs(s).map(key=>fileKeys.indexOf(key));
+const analysisIndices=s=>docIndices(s).filter(d=>d>0);
 const isAppendix = topic => topic.appendix === true || topic.key === 'show-notes';
 function topicCount(s) {
  const supplements = s.topics.filter(isAppendix).length;
@@ -22,7 +25,7 @@ function original(s,d) {
  const name=(s.series?seriesLabel(s)+'第'+issueNumber(s)+'期_'+s.title:s.id)+'_'+docNames[d]+'.'+format;
  return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+docNames[d]+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
 }
-function resources(s){return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+[1,2].map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · 3 份</summary><div class="downloads">'+docNames.map((_,d)=>original(s,d)).join('')+'</div></details></section>'}
+function resources(s){return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
 function inlineStudyText(text) {
  return esc(text).replace(/\\\(([A-Za-z])\\\)/g,'<var>$1</var>');
 }
@@ -220,7 +223,7 @@ function bindSearch(tag){
   document.querySelector('#tagFilters').hidden=choice!=='dialogue'&&(!all||!!query);
   browse.hidden=!!query||(!all&&choice!=='dialogue');
   if(!query){
-   hits.innerHTML=choice==='dialogue'?'':(all||choice==='course')?'<a class="row" href="study/index.html#map">浏览投资悟道学习地图</a>':sessions.map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(choice))+'">'+issueContext(s)+'　'+s.title+'</a>').join('');
+   hits.innerHTML=choice==='dialogue'?'':(all||choice==='course')?'<a class="row" href="study/index.html#map">浏览投资悟道学习地图</a>':sessions.filter(s=>availableDocs(s).includes(choice)).map(s=>'<a class="row" href="'+study(s,fileKeys.indexOf(choice))+'">'+issueContext(s)+'　'+s.title+'</a>').join('');
    restoreResults();return;
   }
   const includeLive=choice!=='course',includeCourse=all||choice==='course';
@@ -231,7 +234,7 @@ function bindSearch(tag){
    [...hits.querySelectorAll('[data-retry]')].at(-1).onclick=update;
   };
   async function findLive(){
-   const scopes=all?fileKeys:[choice],lookups=scopes.flatMap(kind=>sessions.map(s=>({s,kind})));
+   const scopes=all?fileKeys:[choice],lookups=scopes.flatMap(kind=>sessions.filter(s=>availableDocs(s).includes(kind)).map(s=>({s,kind})));
    if(!full){
     liveBox.innerHTML=lookups.flatMap(({s,kind})=>{
      const d=fileKeys.indexOf(kind),entries=d===0?s.topics.map(t=>[t.title,home(s)+'/topic/'+t.key,t.tag]):(s.headings?.[d]||[]).map((title,i)=>[title,study(s,d)+'/h'+i]);

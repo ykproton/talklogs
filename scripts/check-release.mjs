@@ -25,7 +25,7 @@ for(const s of sessions){
   }
   const dir='content/'+s.id+'/';
   const dialogue=JSON.parse(read(dir+'dialogue.json'));
-  for(const scope of ['dialogue','analysis','investment']){
+  for(const scope of s.documents||['dialogue','analysis','investment']){
     const doc=JSON.parse(read(dir+scope+'.json'));
     const bytes=read(dir+'search-'+scope+'.gz');
     const index=JSON.parse(bytes[0]===31?gunzipSync(bytes):bytes);
