@@ -92,13 +92,30 @@ function sectionReplay(s,n,id,label,ios){
  const attrs=ios?'':' target="_blank" rel="noopener noreferrer"';
  return '<a class="sectionReplay" href="'+link.href+'"'+attrs+' title="从这里回看" aria-label="回看'+esc(label)+'">▶</a>';
 }
-function dialogue(s,n,ios){let last='';return paragraphs(s,n).map(p=>{const label=s.topics[n].subheads[p.id],header=label?'<h2>'+esc(label)+sectionReplay(s,n,p.id,label,ios)+'</h2>':'';
+function paragraphReplay(s,source,ios){
+ if(!source?.start||!s.chapterAliases)return '';
+ const link=topicReplay(s,{videoTime:[source.start]},ios);
+ if(!link)return '';
+ const attrs=ios?'':' target="_blank" rel="noopener noreferrer"';
+ return '<a class="paragraphReplay" href="'+link.href+'"'+attrs+' aria-label="回看本段 '+link.label+'">▶ 回看本段</a>';
+}
+function dialogue(s,n,ios){
+ let last='';
+ const topic=s.topics[n],data=s.dialogue[topic.key];
+ return paragraphs(s,n).map(p=>{
+ const label=topic.subheads[p.id],part=topic.parts?.[p.id],source=data.sources?.[p.id];
+ const tag=topic.parts&&part!==label?'h3':'h2';
+ let header=part&&part!==label?'<h2 class="partTitle">'+esc(part)+'</h2>':'';
+ if(label)header+='<'+tag+'>'+esc(label)+sectionReplay(s,n,p.id,label,ios)+'</'+tag+'>';
+ if(label&&s.chapterAliases)last='';
  const by=p.name!==last&&p.name?'<div class="speaker">'+esc(p.name)+'</div>':'';if(p.name)last=p.name;const note=qualifications[s.id]?.[p.id];
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
  for(const marker of breaks){const tail=parts.pop(),at=tail.indexOf(marker);if(at>0)parts.push(tail.slice(0,at),tail.slice(at));else parts.push(tail)}
- const body=parts.map(part=>s.id==='wuliaoshi-005'?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
- return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
+ let body=parts.map(part=>s.id==='wuliaoshi-005'?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
+ const keyword=source?.keyword;
+ if(keyword&&body.startsWith(esc(keyword)+'。'))body='<strong>'+esc(keyword)+'</strong>'+body.slice(esc(keyword).length);
+ return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+paragraphReplay(s,source,ios)+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
 function cross(s,n){const item=s.topics[n].cross;if(!item)return '';const [id,key,reason]=item,other=sessions.find(e=>e.id===id),i=other.topics.findIndex(t=>t.key===key);return '<aside class="pair"><small>跨场对读 · '+issueContext(other)+'</small><p>'+reason+'</p><a href="'+page(other,i)+'">'+other.topics[i].title+' →</a></aside>'}
 let activeReading=null,scrollFrame=0;
 // Older links and saved positions refer to the topics before they were joined.

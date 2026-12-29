@@ -191,3 +191,10 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 .chapterJumps .caseJump{display:block;width:fit-content;margin:.25em 0}
 .dialogue .sectionReplay{display:inline-grid;place-items:center;width:40px;height:40px;vertical-align:middle;font-size:14px;color:var(--link);text-decoration:none;border-radius:50%}
 .dialogue .sectionReplay:is(:hover,:focus-visible){background:rgba(128,128,128,.12)}
+
+.read .replaySwitch{display:flex;align-items:center;gap:.55em;width:fit-content;font-size:.88rem;color:var(--sub);min-height:44px;cursor:pointer}
+.replaySwitch input{width:17px;height:17px;margin:0;accent-color:var(--link)}
+.dialogue .paragraphReplay{display:none}
+.dialogue.withReplay .paragraphReplay{display:flex;width:fit-content;align-items:center;min-height:40px;margin:-18px 0 16px auto;font-size:.83rem;color:var(--link)}
+.dialogue h3:has(.sectionReplay){font-size:1.12rem;margin:1.45em 0 .45em}
+.dialogue .partTitle{margin-bottom:.4em}
