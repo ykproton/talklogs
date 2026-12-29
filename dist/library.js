@@ -21,11 +21,14 @@ function readingTools(links){
 const slug=(s,n)=>s.topics[n].key;
 const study=(s,d)=>home(s)+'/study/'+fileKeys[d];
 function original(s,d) {
+ const label=d===0&&availableDocs(s).length===1?'直播实录':docNames[d];
  const format=s.originalFormat||'docx';
- const name=(s.series?seriesLabel(s)+'第'+issueNumber(s)+'期_'+s.title:s.id)+'_'+docNames[d]+'.'+format;
- return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+docNames[d]+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
+ const name=(s.series?seriesLabel(s)+'第'+issueNumber(s)+'期_'+s.title:s.id)+'_'+label+'.'+format;
+ return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+label+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
 }
-function resources(s){return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
+function resources(s){
+ if(!analysisIndices(s).length)return '<section class="resources"><h2>直播实录下载</h2><div class="downloads">'+original(s,0)+'</div></section>';
+ return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
 function inlineStudyText(text) {
  return esc(text).replace(/\\\(([A-Za-z])\\\)/g,'<var>$1</var>');
 }
@@ -81,7 +84,15 @@ function paragraphs(s,n){const data=s.dialogue[s.topics[n].key];return data.pars
  if(s.id==='2026-11-14'&&name==='金先生')name='金冰';if(s.id==='2026-11-07'&&name==='嘉宾')name='方言老师';
  return {id,name,body:m?m[2]:text}})}
 const qualifications={'2026-11-14':{'p5-2':'收益率为讲者设定的演算情境，倍数来自口述，未经核算。','p9-8':'这里的百分比是讲者对人性影响的口述估计。','p13-6':'“50 万”是现场对听众借款金额的推测。'}};
-function dialogue(s,n){let last='';return paragraphs(s,n).map(p=>{const label=s.topics[n].subheads[p.id],header=label?'<h2>'+esc(label)+'</h2>':'';
+function sectionReplay(s,n,id,label,ios){
+ if(!s.chapterAliases)return '';
+ const segment=s.dialogue[s.topics[n].key].segments.find(part=>part.first===id);
+ const link=segment&&topicReplay(s,{videoTime:[segment.start]},ios);
+ if(!link)return '';
+ const attrs=ios?'':' target="_blank" rel="noopener noreferrer"';
+ return '<a class="sectionReplay" href="'+link.href+'"'+attrs+' title="从这里回看" aria-label="回看'+esc(label)+'">▶</a>';
+}
+function dialogue(s,n,ios){let last='';return paragraphs(s,n).map(p=>{const label=s.topics[n].subheads[p.id],header=label?'<h2>'+esc(label)+sectionReplay(s,n,p.id,label,ios)+'</h2>':'';
  const by=p.name!==last&&p.name?'<div class="speaker">'+esc(p.name)+'</div>':'';if(p.name)last=p.name;const note=qualifications[s.id]?.[p.id];
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
@@ -92,6 +103,12 @@ function cross(s,n){const item=s.topics[n].cross;if(!item)return '';const [id,ke
 let activeReading=null,scrollFrame=0;
 // Older links and saved positions refer to the topics before they were joined.
 function chapterPosition(s, key, anchor) {
+ if(s?.chapterAliases){
+  const row=typeof key==='number'?s.chapterAliases[key]:s.chapterAliases.find(r=>r[0]===key);
+  if(!row)return null;
+  const [,n,first]=row;
+  return {route:page(s,n),title:s.topics[n].title,anchor:anchor||first};
+ }
  const rows=s?.legacyChapters;
  if(!rows)return null;
  const row=typeof key==='number'?rows[key]:rows.find(r=>r[0]===key);
@@ -103,7 +120,7 @@ function chapterPosition(s, key, anchor) {
  return {route:page(s,n),title:topic.title,anchor:target==null?anchor:'p'+(100+n)+'-'+target};
 }
 function chapterMemory(m,s) {
- if(!m||!s?.legacyChapters||m.id!==s.id)return m;
+ if(!m||!(s?.legacyChapters||s?.chapterAliases)||m.id!==s.id)return m;
  const k=m.route?.split('/topic/')[1]??m.n;
  const pos=chapterPosition(s,k,m.anchor);
  return pos?{...m,...pos}:m;

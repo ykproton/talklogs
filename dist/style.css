@@ -185,3 +185,9 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 /* 可选的直播回放定位：仅在带时间轴的正文标题下显示。 */
 .read .videoTime{margin:6px 0 18px;font-size:.875rem;font-variant-numeric:tabular-nums}
 .videoTime a{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:.19em}
+
+.chapterJumps{margin:1em 0;color:var(--link);font-size:.9em}
+.chapterJumps summary{cursor:pointer;padding:.4em 0}
+.chapterJumps .caseJump{display:block;width:fit-content;margin:.25em 0}
+.dialogue .sectionReplay{display:inline-grid;place-items:center;width:40px;height:40px;vertical-align:middle;font-size:14px;color:var(--link);text-decoration:none;border-radius:50%}
+.dialogue .sectionReplay:is(:hover,:focus-visible){background:rgba(128,128,128,.12)}
