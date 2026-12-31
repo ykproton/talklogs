@@ -198,3 +198,20 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 .dialogue.withReplay .paragraphReplay{display:flex;width:fit-content;align-items:center;min-height:40px;margin:-18px 0 16px auto;font-size:.83rem;color:var(--link)}
 .dialogue h3:has(.sectionReplay){font-size:1.12rem;margin:1.45em 0 .45em}
 .dialogue .partTitle{margin-bottom:.4em}
+
+.issueTabs,.timeTop{display:flex;align-items:baseline;gap:1.1em;color:var(--link)}
+.issueTabs h2{margin:0;color:var(--ink);border-bottom:2px solid var(--link)}
+.issueTabs a,.timeTop a{margin-left:auto}
+.timeTop,.editionInfo,.minute,.timedList time{font-size:14px;color:var(--sub);font-weight:400;line-height:1.75;font-variant-numeric:tabular-nums}
+.timeTop{margin:0 0 20px;flex-wrap:wrap;gap:10px}
+.timeTop a,a.minute{color:var(--link)}
+.minute{display:block;margin-top:5px}
+.timedList{list-style:none;margin:24px 0 36px;padding:0}
+.timedList li{border-top:1px solid var(--line);padding:13px 0}
+.timedList a{display:grid;grid-template-columns:76px 1fr;padding:6px 0;align-items:baseline}
+.timedList li>a{font-weight:600;font-size:18px}
+.timedList details{font-size:15px;color:var(--sub)}
+.timedList summary{margin-left:76px;font-size:14px;padding:4px 0;cursor:pointer;color:var(--link)}
+.timedList details a{margin:4px 0;background:var(--soft);padding:10px;border-radius:6px}
+.editionInfo summary{cursor:pointer}
+.read:has(.timeTop) :is(h1,.speaker,.dialogue h2){scroll-margin-top:80px}

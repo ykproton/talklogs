@@ -3,6 +3,7 @@ function assetUrl(path) {
  return assetVersions[path] ? path + '?v=' + assetVersions[path] : path;
 }
 const docNames=['直播对话稿','交流内容分析','本场投资分析'];
+const docLabel=(s,d)=>s?.docLabels?.[d]||docNames[d];
 const fileKeys=['dialogue','analysis','investment'];
 const availableDocs=s=>s.documents||fileKeys;
 const docIndices=s=>availableDocs(s).map(key=>fileKeys.indexOf(key));
@@ -21,14 +22,15 @@ function readingTools(links){
 const slug=(s,n)=>s.topics[n].key;
 const study=(s,d)=>home(s)+'/study/'+fileKeys[d];
 function original(s,d) {
- const label=d===0&&availableDocs(s).length===1?'直播实录':docNames[d];
+ const label=d===0&&availableDocs(s).length===1?'直播实录':docLabel(s,d);
  const format=s.originalFormat||'docx';
  const name=(s.series?seriesLabel(s)+'第'+issueNumber(s)+'期_'+s.title:s.id)+'_'+label+'.'+format;
  return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+label+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
 }
 function resources(s){
+ if(s.docLabels)return '<section class="resources"><h2>本期文稿下载</h2><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></section>';
  if(!analysisIndices(s).length)return '<section class="resources"><h2>直播实录下载</h2><div class="downloads">'+original(s,0)+'</div></section>';
- return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docNames[d]+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
+ return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docLabel(s,d)+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
 function inlineStudyText(text) {
  return esc(text).replace(/\\\(([A-Za-z])\\\)/g,'<var>$1</var>');
 }
@@ -74,7 +76,7 @@ function chapterMenu(sections,route,tail){
 }
 function studyPage(s,d,sections){
  const route=study(s,d),tail=consultParams();
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docNames[d]+'</h1><p class="credit">AI 根据 '+date(s)+' 直播对话整理生成，未经人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a>'+readingTools(replay(s)+original(s,d))+'</div><small>直播听记 / '+issueContext(s)+' / AI 生成</small><h1>'+docLabel(s,d)+'</h1><p class="credit">AI 根据 '+date(s)+' 直播对话整理生成，未经人工审核。</p><details class="chapterList"><summary>文内目录</summary>'+chapterMenu(sections,route,tail)+'</details>'+sections.map((sec,j)=>{
  let ref='';if(sec.source){const {key,anchor,title}=sec.source;ref='<a class="sourceQuote" href="'+home(s)+'/topic/'+key+'/'+anchor+tail+'">对照直播原话 · '+esc(title)+' →</a>'}
  return '<section class="studySection"><'+(subchapter(sec.title)?'h3':'h2')+' data-position id="h'+j+'">'+esc(sec.title)+'</'+(subchapter(sec.title)?'h3':'h2')+'>'+ref+studyBlocks(sec,j)+'</section>'
  }).join('')+'<a class="quiet" href="'+esc(returnTo||home(s))+'">← '+(returnTo?'返回刚才的对话':'本场目录')+'</a></article>'
@@ -85,6 +87,11 @@ function paragraphs(s,n){const data=s.dialogue[s.topics[n].key];return data.pars
  return {id,name,body:m?m[2]:text}})}
 const qualifications={'2026-11-14':{'p5-2':'收益率为讲者设定的演算情境，倍数来自口述，未经核算。','p9-8':'这里的百分比是讲者对人性影响的口述估计。','p13-6':'“50 万”是现场对听众借款金额的推测。'}};
 function sectionReplay(s,n,id,label,ios){
+ const stamp=s.topics[n].marks?.[id];
+ if(stamp){
+  const jump=topicReplay(s,{videoTime:[stamp]},ios);
+  return jump?'<a class="minute" href="'+jump.href+'" '+(ios?'':'target="_blank" rel="noopener noreferrer"')+'>回看 · '+stamp+'</a>':'<span class="minute">'+stamp+'</span>';
+ }
  if(!s.chapterAliases)return '';
  const segment=s.dialogue[s.topics[n].key].segments.find(part=>part.first===id);
  const link=segment&&topicReplay(s,{videoTime:[segment.start]},ios);
@@ -107,12 +114,12 @@ function dialogue(s,n,ios){
  const tag=topic.parts&&part!==label?'h3':'h2';
  let header=part&&part!==label?'<h2 class="partTitle">'+esc(part)+'</h2>':'';
  if(label)header+='<'+tag+'>'+esc(label)+sectionReplay(s,n,p.id,label,ios)+'</'+tag+'>';
- if(label&&s.chapterAliases)last='';
+ if(label&&(s.chapterAliases||topic.marks))last='';
  const by=p.name!==last&&p.name?'<div class="speaker">'+esc(p.name)+'</div>':'';if(p.name)last=p.name;const note=qualifications[s.id]?.[p.id];
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
  for(const marker of breaks){const tail=parts.pop(),at=tail.indexOf(marker);if(at>0)parts.push(tail.slice(0,at),tail.slice(at));else parts.push(tail)}
- let body=parts.map(part=>s.id==='wuliaoshi-005'?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
+ let body=parts.map(part=>(s.id==='wuliaoshi-005'||topic.marks)?esc(part).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'):esc(part)).join('<span class="speechBreak"></span>');
  const keyword=source?.keyword;
  if(keyword&&body.startsWith(esc(keyword)+'。'))body='<strong>'+esc(keyword)+'</strong>'+body.slice(esc(keyword).length);
  return header+by+'<p id="'+p.id+'" data-position>'+body+'</p>'+paragraphReplay(s,source,ios)+(note?'<details class="caveat"><summary>口述说明</summary>'+note+'</details>':'')}).join('')}
@@ -178,7 +185,15 @@ function savePlace(){if(!activeReading)return;const {nodes,id,route,title}=activ
  const previous=memory();if(!get('jr-main',null)&&previous?.route.includes('/topic/'))localStorage.setItem('jr-main',JSON.stringify(previous));
  localStorage.setItem('jr-pos:'+route,value);localStorage.setItem('jr-last',value);
  if(route.includes('/topic/')){localStorage.setItem('jr-main',value);localStorage.setItem('jr-episode:'+id,value)}activeReading.recorded=true}catch{}}
-function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor&&s.legacyChapters)anchor=chapterPosition(s,route.split('/topic/')[1],anchor)?.anchor||anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){p.scrollIntoView({block:'start'});if(explicit)p.classList.add('landed')}}savePlace()}
+function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor&&s.legacyChapters)anchor=chapterPosition(s,route.split('/topic/')[1],anchor)?.anchor||anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){let target=p;
+ if(s.docLabels&&route.includes('/topic/')){
+  if(p===activeReading.nodes[0])target=main.querySelector('h1');
+  else{
+   const by=p.previousElementSibling;
+   if(by?.matches('.speaker'))target=by.previousElementSibling?.matches('h2')?by.previousElementSibling:by;
+  }
+ }
+ target.scrollIntoView({block:'start'});if(explicit)p.classList.add('landed')}}savePlace()}
 let oldScroll=0;
 window.addEventListener('scroll',()=>{if(!activeReading||scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;const y=window.scrollY;if(activeReading){if(Math.abs(y-oldScroll)>4)main.querySelector('.readbar')?.classList.toggle('hideBar',y>oldScroll&&y>150);savePlace()}oldScroll=y})},{passive:true});
 window.addEventListener('pagehide',savePlace);
@@ -212,7 +227,7 @@ function searchGroup(s,scope,group,query,tag){
  const matches=paragraphs.filter(([,text])=>text.toLocaleLowerCase().includes(query));
  const base=home(s)+(scope==='dialogue'?'/topic/'+key:'/study/'+scope);
  if(!matches.length&&!title.toLocaleLowerCase().includes(query))return '';
- const caption=issueContext(s)+' · '+(cat||docNames[fileKeys.indexOf(scope)]);
+ const caption=issueContext(s)+' · '+(cat||docLabel(s,fileKeys.indexOf(scope)));
  if(!matches.length)return '<a class="hit" href="'+base+(cat?'':'/'+key)+'"><small>'+caption+'</small><strong>'+esc(title)+'</strong></a>';
  return '<details class="match"><summary><small>'+caption+'</small><strong>'+esc(title)+'</strong><span>'+matches.length+' 处</span></summary>'+matches.map(([anchor,text])=>'<a class="matchLine" href="'+base+'/'+anchor+'">'+excerpt(text,query)+'　›</a>').join('')+'</details>'
 }
@@ -272,8 +287,8 @@ function bindSearch(tag){
    if(!full){
     liveBox.innerHTML=lookups.flatMap(({s,kind})=>{
      const d=fileKeys.indexOf(kind),entries=d===0?s.topics.map(t=>[t.title,home(s)+'/topic/'+t.key,t.tag]):(s.headings?.[d]||[]).map((title,i)=>[title,study(s,d)+'/h'+i]);
-     entries.unshift([s.title+' · '+docNames[d],d===0?home(s):study(s,d)]);
-     return entries.filter(([title,,cat])=>String(title).toLocaleLowerCase().includes(query)&&(all||!cat||tag==='全部'||cat===tag)).map(([title,url])=>'<a class="hit" href="'+url+'"><small>'+issueContext(s)+' · '+docNames[d]+(d?' · AI 生成':'')+'</small><strong>'+esc(title)+'</strong></a>');
+     entries.unshift([s.title+' · '+docLabel(s,d),d===0?home(s):study(s,d)]);
+     return entries.filter(([title,,cat])=>String(title).toLocaleLowerCase().includes(query)&&(all||!cat||tag==='全部'||cat===tag)).map(([title,url])=>'<a class="hit" href="'+url+'"><small>'+issueContext(s)+' · '+docLabel(s,d)+(d?' · AI 生成':'')+'</small><strong>'+esc(title)+'</strong></a>');
     }).join('');return;
    }
    const lists=await Promise.allSettled(lookups.map(({s,kind})=>searchIndex(s,kind)));
@@ -286,7 +301,7 @@ function bindSearch(tag){
     const metadata=[s.title,issueLabel(s),s.hosts,date(s)].join(' ').replaceAll(' ','').toLocaleLowerCase();
     const match=metadata.includes(query.replaceAll(' ',''));
     const link=kind==='dialogue'?home(s):study(s,fileKeys.indexOf(kind));
-    const episode=match&&(kind!=='dialogue'||filter==='全部')?'<a class="hit" href="'+link+'"><small>'+issueContext(s)+'</small><strong>'+esc(s.title)+(kind==='dialogue'?' · 本场目录':' · '+docNames[fileKeys.indexOf(kind)])+'</strong></a>':'';
+    const episode=match&&(kind!=='dialogue'||filter==='全部')?'<a class="hit" href="'+link+'"><small>'+issueContext(s)+'</small><strong>'+esc(s.title)+(kind==='dialogue'?' · 本场目录':' · '+docLabel(s,fileKeys.indexOf(kind)))+'</strong></a>':'';
     if(matches||episode)rendered.set(kind,(rendered.get(kind)||'')+episode+matches);
    }
    liveBox.innerHTML=[...rendered].map(([kind,str])=>'<section><h2>'+esc(docNames[fileKeys.indexOf(kind)])+(kind==='dialogue'?'':' <small>AI 生成</small>')+'</h2>'+str+'</section>').join('');
