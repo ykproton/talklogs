@@ -208,10 +208,13 @@ main details[open]>summary::after,.studySite main details[open]>summary::after{t
 .minute{display:block;margin-top:5px}
 .timedList{list-style:none;margin:24px 0 36px;padding:0}
 .timedList li{border-top:1px solid var(--line);padding:13px 0}
-.timedList a{display:grid;grid-template-columns:76px 1fr;padding:6px 0;align-items:baseline}
-.timedList li>a{font-weight:600;font-size:18px}
+.timedEntry{display:grid;grid-template-columns:84px 1fr;align-items:baseline}
+.timedEntry a{padding:9px 0}
+.playStamp,.playStamp time{color:var(--link);text-decoration:underline;text-underline-offset:4px}
+.timeTop .playStamp{margin-left:0}
+.timedList li>.timedEntry .readTitle{font-weight:600;font-size:18px}
 .timedList details{font-size:15px;color:var(--sub)}
-.timedList summary{margin-left:76px;font-size:14px;padding:4px 0;cursor:pointer;color:var(--link)}
-.timedList details a{margin:4px 0;background:var(--soft);padding:10px;border-radius:6px}
+.timedList summary{margin-left:84px;font-size:14px;padding:4px 0;cursor:pointer;color:var(--link)}
+.timedList details .timedEntry{margin:4px 0;background:var(--soft);padding:2px 10px;border-radius:6px}
 .editionInfo summary{cursor:pointer}
 .read:has(.timeTop) :is(h1,.speaker,.dialogue h2){scroll-margin-top:80px}

@@ -8,6 +8,7 @@ const sessions=[
   "hosts": "海报嘉宾 · 纽约金冰、BOBO、老司机、贺安山",
   "timeLabel": "预告 20:30",
   "venue": "抖音",
+  "videoUrl": "https://www.bilibili.com/video/BV17r2DzgEyA/?p=1",
   "desc": "金冰和弟弟站在矿山上往北看，波波从韶山走到广州，老司机遇到了后来的妻子。回头看，哪一步是自己选的？如果连努力的劲头也是命里带来的呢？",
   "originalFormat": "md",
   "documents": [

@@ -116,15 +116,21 @@ function seriesPage(key) {
 function themes(tag='全部'){const tags=['全部',...new Set(sessions.flatMap(s=>s.topics.map(t=>t.tag)))];return '<div class="library"><h1>搜索</h1><input type="search" id="query" aria-label="搜索讲题、公司或正文" placeholder="输入关键词查标题，回车搜全文"><button type="button" data-full-search>搜全文</button><fieldset class="searchScope"><legend>搜索范围</legend><label><input type="radio" name="scope" value="all" checked>全站</label><label><input type="radio" name="scope" value="course">投资悟道</label>'+fileKeys.map((v,d)=>'<label><input type="radio" name="scope" value="'+v+'">'+docNames[d]+'</label>').join('')+'</fieldset><div id="hits"></div><details id="browse" '+(tag!=='全部'?'open':'')+'><summary>按主题浏览直播</summary><div class="filters" id="tagFilters">'+tags.map(t=>'<a class="'+(t===tag?'on':'')+'" href="#themes/'+encodeURIComponent(t)+'">'+t+'</a>').join('')+'</div><div id="topicRows"></div></details></div>'}
 function browseTopics(tag){return sessions.map(s=>{let rows=s.topics.map(({title,tag:cat},n)=>tag==='全部'||tag===cat?'<a class="row" href="'+page(s,n)+'"><small>'+cat+'</small><span>'+title+'</span><i>›</i></a>':'').join('');return rows?'<h2>'+s.title+' <small>'+issueContext(s)+'</small></h2>'+rows:''}).join('')}
 function timedContents(s){
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ function entry(url,stamp,title){
+  const jump=topicReplay(s,{videoTime:[stamp]},ios);
+  const time='<time>'+stamp+'</time>';
+  const link=jump?'<a class="playStamp" aria-label="从 '+stamp+' 回看" href="'+jump.href+'"'+(ios?'':' target="_blank" rel="noopener noreferrer"')+'>'+time+'</a>':time;
+  return '<div class="timedEntry">'+link+'<a class="readTitle" href="'+url+'">'+esc(title)+'</a></div>';
+ }
  const rows=s.topics.map((t,i)=>{
   const url=page(s,i);
-  const sections=Object.entries(t.subheads).map(([id,text])=>
-   '<a href="'+url+'/'+id+'"><time>'+t.marks[id]+'</time><span>'+esc(text)+'</span></a>').join('');
+  const sections=Object.entries(t.subheads).map(([id,text])=>entry(url+'/'+id,t.marks[id],text)).join('');
   const sub=sections?'<details><summary>'+Object.keys(t.marks).length+' 个小节</summary>'+sections+'</details>':'';
-  return '<li><a href="'+url+'/p'+t.legacy+'-0"><time>'+t.videoTime[0]+'</time><span>'+esc(t.title)+'</span></a>'+sub+'</li>';
+  return '<li>'+entry(url+'/p'+t.legacy+'-0',t.videoTime[0],t.title)+sub+'</li>';
  }).join('');
  return '<div class="wrap">'+hero(s)+'<div class="sessionList"><div class="issueTabs"><h2>直播实录</h2><a href="'+study(s,1)+'">直播思路 →</a></div>'+
-  '<p class="editionInfo">'+topicCount(s)+' · 全长 '+s.duration+' · 点击时间或标题阅读原文</p>'+
+  '<p class="editionInfo">'+topicCount(s)+' · '+s.duration+' · '+(s.videoUrl?'时间看回放，标题读原文':'点标题读实录')+'</p>'+
   '<details class="editionInfo"><summary>整理说明</summary>依据两路本地转录，参照 WorkBuddy 对话稿分段校订。保留发言顺序、追问和自我修正，合并零碎附和。小标题由整理者添加，时间供定位。未核听原声，个别称谓、数字及发言归属仍有不确定之处。</details>'+
   '<ol class="timedList">'+rows+'</ol>'+resources(s)+'</div></div>';
 }
@@ -165,7 +171,7 @@ function reader(s,n){const {title,tag,lead,insight,subheads}=s.topics[n];const c
  const replayNote=timed?'<p class="videoTime"><a '+replayAttrs+'>从 '+timed.label+' 看这段回放</a></p>':s.videoUrl?'<p class="videoTime">'+replay(s)+'</p>':'';
  const previous=at>0?body[at-1]:null,next=at>=0?body[at+1]:null;
  const menu=(s.id==='wuliaoshi-005'?Array.from(new Set(body.map(t=>t.group))).map(group=>'<optgroup label="'+esc(group)+'">'+readerMenu(body.filter(t=>t.group===group),s,current)+'</optgroup>').join(''):readerMenu(body,s,current))+(appendices.length?'<optgroup label="节目附录">'+readerMenu(appendices,s,current,true)+'</optgroup>':'');
- return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a><label><span class="sr">主题目录</span><select id="toc">'+menu+'</select></label>'+readingTools(toolReplay+analysisIndices(s).map(d=>'<a data-consult href="'+study(s,d)+'">'+docLabel(s,d)+'</a>').join(''))+'</div><small><a href="'+home(s)+'">'+issueContext(s)+'</a> · 直播对话整理</small><h1>'+title+'</h1>'+(current.marks?'<div class="timeTop"><time>'+current.videoTime[0]+'</time><span>第 '+(at+1)+' / '+body.length+' 节</span><a data-consult href="'+study(s,1)+'">直播思路 →</a></div>':'<p class="lead">'+lead+'</p>')+jumpMenu+controls+'<div class="dialogue">'+dialogue(s,n,ios)+'</div>'+replayNote+chapterSources(s.dialogue[current.key])+(insight?'<aside class="insight"><small>阅读旁注</small><p>'+insight+'</p></aside>':'')+'<div class="next"><a class="quiet" href="'+(previous?page(s,s.topics.indexOf(previous)):home(s))+'">← '+(previous?'上一主题':'本场目录')+'</a><a href="'+(next?page(s,s.topics.indexOf(next)):home(s))+'">'+(next?'下一主题 · '+next.title:at<0?'回到本场目录':'读完本场 · 回到本场目录')+'</a></div>'+noteBox(s.id+'@'+s.topics[n].legacy)+pairedReading(s,n)+relatedReading(s,n)+cross(s,n)+'</article>'}
+ return '<article class="read"><div class="readbar"><a href="'+home(s)+'">‹ 本场目录</a><label><span class="sr">主题目录</span><select id="toc">'+menu+'</select></label>'+readingTools(toolReplay+analysisIndices(s).map(d=>'<a data-consult href="'+study(s,d)+'">'+docLabel(s,d)+'</a>').join(''))+'</div><small><a href="'+home(s)+'">'+issueContext(s)+'</a> · 直播对话整理</small><h1>'+title+'</h1>'+(current.marks?'<div class="timeTop">'+(timed?'<a class="playStamp" '+replayAttrs+'>回看 · '+current.videoTime[0]+'</a>':'<time>'+current.videoTime[0]+'</time>')+'<span>第 '+(at+1)+' / '+body.length+' 节</span><a data-consult href="'+study(s,1)+'">直播思路 →</a></div>':'<p class="lead">'+lead+'</p>')+jumpMenu+controls+'<div class="dialogue">'+dialogue(s,n,ios)+'</div>'+replayNote+chapterSources(s.dialogue[current.key])+(insight?'<aside class="insight"><small>阅读旁注</small><p>'+insight+'</p></aside>':'')+'<div class="next"><a class="quiet" href="'+(previous?page(s,s.topics.indexOf(previous)):home(s))+'">← '+(previous?'上一主题':'本场目录')+'</a><a href="'+(next?page(s,s.topics.indexOf(next)):home(s))+'">'+(next?'下一主题 · '+next.title:at<0?'回到本场目录':'读完本场 · 回到本场目录')+'</a></div>'+noteBox(s.id+'@'+s.topics[n].legacy)+pairedReading(s,n)+relatedReading(s,n)+cross(s,n)+'</article>'}
 function chapterUrl(pos){return pos.route+(pos.anchor?'/'+pos.anchor:'')}
 function chapterSources(data){
  return data.sourceRanges?.length?'<details class="related"><summary>本章转录来源</summary>'+data.sourceRanges.map(([a,b])=>'<p>'+esc(a)+' – '+esc(b)+'</p>').join('')+'</details>':'';
