@@ -64,3 +64,14 @@
 .volumeShelf small{grid-column:1}.tocItem{display:flex;align-items:baseline;gap:8px}.tocItem .sectionShare{width:auto;white-space:nowrap;font-size:.82rem}
 .tocItem [data-current]{font-weight:bold;background:var(--soft)}.courseReader .readingMeter{position:sticky;top:0;display:block;width:100%;height:3px;border:0;z-index:2}
 @media(max-width:720px){.mapPanel{scroll-margin-top:12px}.mapPanel h2{margin-bottom:10px}}
+
+/* Use the same scale, measure and paragraph spacing as live transcripts. */
+.studySite main h1{font-size:var(--display-size);line-height:1.32;letter-spacing:-.025em}
+.studySite main .courseReader{max-width:var(--measure)}
+.studySite main .courseReader h1{font-size:var(--title-size);line-height:1.4;letter-spacing:-.015em}
+.courseText p{font-size:var(--body-size);line-height:var(--leading);letter-spacing:.01em;margin:0 0 var(--paragraph)}
+.courseText h2,.mapStage h2,.sectionTitle h2{font-size:var(--section-size);line-height:1.5}
+.courseText h2{margin:32px 0 12px}
+.lessonRow strong,.lessons li>a{font-size:var(--list-size);line-height:1.6}
+.courseReader :is(.sequence,.meta,.crumb){font-size:var(--meta-size);line-height:1.7}
+@media(max-width:700px){.studySite main{padding-inline:var(--gutter)}}

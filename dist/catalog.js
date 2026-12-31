@@ -11,14 +11,8 @@ const sessions=[
   "videoUrl": "https://www.bilibili.com/video/BV17r2DzgEyA/?p=1",
   "desc": "金冰和弟弟站在矿山上往北看，波波从韶山走到广州，老司机遇到了后来的妻子。回头看，哪一步是自己选的？如果连努力的劲头也是命里带来的呢？",
   "originalFormat": "md",
-  "documents": [
-    "dialogue",
-    "analysis"
-  ],
-  "docLabels": [
-    "直播实录",
-    "直播思路"
-  ],
+  "documents": ["dialogue"],
+  "sourceNote": "依据两路本地转录，参照 WorkBuddy 对话稿分段校订。保留发言顺序、追问和自我修正，合并零碎附和。小标题由整理者添加，时间供定位。未核听原声，个别称谓、数字及发言归属仍有不确定之处。",
   "duration": "03:30:06",
   "topics": [
     {
@@ -647,6 +641,7 @@ const sessions=[
 },
 {
   "id": "2026-12-26",
+  "documents": ["dialogue", "analysis", "investment"],
   "date": "2026-12-26",
   "title": "投资讲概率，人生能试几次？",
   "readingTitle": "投资讲概率，人生能试几次？",
@@ -1279,6 +1274,7 @@ const sessions=[
 },
 {
   "id": "wuliaoshi-006",
+  "documents": ["dialogue", "analysis", "investment"],
   "date": "2026-12-23",
   "series": "wuliaoshi",
   "issue": 6,
@@ -1706,6 +1702,7 @@ const sessions=[
 },
 {
   "id": "2026-12-19",
+  "documents": ["dialogue", "analysis", "investment"],
   "videoUrl": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
   "replayBase": "https://www.bilibili.com/video/BV15pUjzGE9U/?p=1",
   "date": "2026-12-19",
@@ -1974,6 +1971,7 @@ const sessions=[
 },
 {
   "id": "wuliaoshi-005",
+  "documents": ["dialogue", "analysis", "investment"],
   "date": "2026-12-16",
   "series": "wuliaoshi",
   "issue": 5,
@@ -2535,6 +2533,7 @@ const sessions=[
 },
 {
   "id": "2026-12-12",
+  "documents": ["dialogue", "analysis", "investment"],
   "videoUrl": "https://www.bilibili.com/video/BV1zAyMzEEC6/?p=1",
   "replayBase": "https://www.bilibili.com/video/BV1zAyMzEEC6/?p=1",
   "date": "2026-12-12",
@@ -2824,6 +2823,7 @@ const sessions=[
 },
 {
   "id": "wuliaoshi-004",
+  "documents": ["dialogue", "analysis", "investment"],
   "videoUrl": "https://bili2233.cn/i8Q1KgF",
   "replayBase": "https://www.bilibili.com/video/BV1c4CqzaEFX/?p=1",
   "date": "2026-12-09",
@@ -3379,6 +3379,7 @@ const sessions=[
 },
   {
     "id": "2026-12-05",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://t.bilibili.com/1278386467264004101?share_source=pc_native",
     "date": "2026-12-05",
     "title": "从互联网到 AI：热潮之下，价值何在？",
@@ -3622,6 +3623,7 @@ const sessions=[
   },
   {
     "id": "wuliaoshi-003",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://bili2233.cn/Ajx06WG",
     "date": "2026-12-02",
     "series": "wuliaoshi",
@@ -3935,6 +3937,7 @@ const sessions=[
   },
   {
     "id": "2026-11-28",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://www.bilibili.com/video/BV1y81GzgEt5?vd_source=4c457d5d0587397ee6362b0f1f788a6e",
     "date": "2026-11-28",
     "title": "AI 时代怎么选？",
@@ -4120,6 +4123,7 @@ const sessions=[
   },
   {
     "id": "wuliaoshi-002",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://www.bilibili.com/video/BV1N717z9Et5?vd_source=4c457d5d0587397ee6362b0f1f788a6e",
     "date": "2026-11-25",
     "series": "wuliaoshi",
@@ -4408,6 +4412,7 @@ const sessions=[
   },
   {
     "id": "2026-11-21",
+    "documents": ["dialogue", "analysis", "investment"],
     "readingTitle": "年轻人该不该全仓白酒？AI 时代，孩子该学什么？",
     "videoUrl": "https://b23.tv/qoVHjDp",
     "date": "2026-11-21",
@@ -4599,6 +4604,7 @@ const sessions=[
   },
   {
     "id": "wuliaoshi-001",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://www.bilibili.com/video/BV16ayszYEyS?vd_source=4c457d5d0587397ee6362b0f1f788a6e",
     "date": "2026-11-18",
     "series": "wuliaoshi",
@@ -4879,6 +4885,7 @@ const sessions=[
   },
   {
     "id": "2026-11-14",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://www.bilibili.com/video/BV1P9sL6UEJ9?vd_source=4c457d5d0587397ee6362b0f1f788a6e",
     "title": "随机问题，自由交流",
     "hosts": "纽约金冰",
@@ -5164,6 +5171,7 @@ const sessions=[
   },
   {
     "id": "2026-11-07",
+    "documents": ["dialogue", "analysis", "investment"],
     "videoUrl": "https://bili2233.cn/M6LM5JQ",
     "title": "人生第三天",
     "hosts": "方言老师 × 纽约金冰",

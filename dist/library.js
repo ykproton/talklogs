@@ -2,10 +2,10 @@ const assetVersions = JSON.parse(document.getElementById('asset-versions')?.text
 function assetUrl(path) {
  return assetVersions[path] ? path + '?v=' + assetVersions[path] : path;
 }
-const docNames=['直播对话稿','交流内容分析','本场投资分析'];
+const docNames=['直播实录','交流内容分析','本场投资分析'];
 const docLabel=(s,d)=>s?.docLabels?.[d]||docNames[d];
 const fileKeys=['dialogue','analysis','investment'];
-const availableDocs=s=>s.documents||fileKeys;
+const availableDocs=s=>s.documents||['dialogue'];
 const docIndices=s=>availableDocs(s).map(key=>fileKeys.indexOf(key));
 const analysisIndices=s=>docIndices(s).filter(d=>d>0);
 const isAppendix = topic => topic.appendix === true || topic.key === 'show-notes';
@@ -28,7 +28,6 @@ function original(s,d) {
  return '<a download="'+esc(name)+'" href="'+assetUrl('originals/'+s.id+'/'+fileKeys[d]+'.'+format)+'">'+label+' <small>'+(d?'AI 生成 · ':'直播整理 · ')+(format==='md'?'Markdown':'Word')+' ↓</small></a>';
 }
 function resources(s){
- if(s.docLabels)return '<section class="resources"><h2>本期文稿下载</h2><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></section>';
  if(!analysisIndices(s).length)return '<section class="resources"><h2>直播实录下载</h2><div class="downloads">'+original(s,0)+'</div></section>';
  return '<section class="resources"><h2>延伸阅读</h2><div class="studies">'+analysisIndices(s).map(d=>'<a href="'+study(s,d)+'">'+docLabel(s,d)+' <span>阅读全文 →</span></a>').join('')+'</div><details><summary>原始文档下载 · '+availableDocs(s).length+' 份</summary><div class="downloads">'+docIndices(s).map(d=>original(s,d)).join('')+'</div></details></section>'}
 function inlineStudyText(text) {
@@ -114,7 +113,7 @@ function dialogue(s,n,ios){
  const tag=topic.parts&&part!==label?'h3':'h2';
  let header=part&&part!==label?'<h2 class="partTitle">'+esc(part)+'</h2>':'';
  if(label)header+='<'+tag+'>'+esc(label)+sectionReplay(s,n,p.id,label,ios)+'</'+tag+'>';
- if(label&&(s.chapterAliases||topic.marks))last='';
+ if(label)last='';
  const by=p.name!==last&&p.name?'<div class="speaker">'+esc(p.name)+'</div>':'';if(p.name)last=p.name;const note=qualifications[s.id]?.[p.id];
  const breaks=s.dialogue[s.topics[n].key].breaks?.[p.id]||[];
  const parts=[p.body];
@@ -149,7 +148,7 @@ function chapterMemory(m,s) {
  const pos=chapterPosition(s,k,m.anchor);
  return pos?{...m,...pos}:m;
 }
-function memory(){let m=get('jr-main',null)||get('jr-last',null);if(!m)return null;let s=sessions.find(s=>s.id===m.id);if(!s)return null;m=chapterMemory(m,s);if(!m.route&&s.topics.find(t=>t.legacy===m.n))return {id:s.id,route:home(s)+'/topic/'+s.topics.find(t=>t.legacy===m.n).key,title:s.topics.find(t=>t.legacy===m.n).title};return m.route?m:null}
+function memory(){let m=get('jr-main',null)||get('jr-last',null);if(!m)return null;let s=sessions.find(s=>s.id===m.id);if(!s||m.route?.includes("/study/")&&!availableDocs(s).includes(m.route.split("/")[3]))return null;m=chapterMemory(m,s);if(!m.route&&s.topics.find(t=>t.legacy===m.n))return {id:s.id,route:home(s)+'/topic/'+s.topics.find(t=>t.legacy===m.n).key,title:s.topics.find(t=>t.legacy===m.n).title};return m.route?m:null}
 function episodeMemory(s) {
  const last=chapterMemory(get('jr-episode:'+s.id,null)||memory(),s);
  return last?.id===s.id&&validOrigin(s,last.route)?last:null;
@@ -186,7 +185,7 @@ function savePlace(){if(!activeReading)return;const {nodes,id,route,title}=activ
  localStorage.setItem('jr-pos:'+route,value);localStorage.setItem('jr-last',value);
  if(route.includes('/topic/')){localStorage.setItem('jr-main',value);localStorage.setItem('jr-episode:'+id,value)}activeReading.recorded=true}catch{}}
 function setReading(s,route,title,anchor){sharedSelection=null;const explicit=anchor;activeReading={id:s.id,route,title,nodes:[...main.querySelectorAll('[data-position]')]};anchor=anchor||get('jr-pos:'+route,null)?.anchor;if(anchor&&s.legacyChapters)anchor=chapterPosition(s,route.split('/topic/')[1],anchor)?.anchor||anchor;if(anchor){const p=document.getElementById(anchor);if(p?.hasAttribute('data-position')){let target=p;
- if(s.docLabels&&route.includes('/topic/')){
+ if(route.includes('/topic/')){
   if(p===activeReading.nodes[0])target=main.querySelector('h1');
   else{
    const by=p.previousElementSibling;
